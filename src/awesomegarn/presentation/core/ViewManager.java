@@ -41,15 +41,15 @@ public class ViewManager {
         showView(viewName, null);
     }
 
-    public static void showView(String viewName, String argument) {
+    public static void showView(String viewName, Object argument) {
         FXMLLoader loader = new FXMLLoader();
         loader.setLocation(ViewManager.class.getResource(fxmlDirectoryPath + viewName + ".fxml"));
         try {
             loader.setControllerFactory(new ControllerFactory());
             Parent root = loader.load();
             Object controller = loader.getController();
-            if (controller instanceof AcceptsStringArgument) {
-                ((AcceptsStringArgument) controller).setArgument(argument);
+            if (controller instanceof AcceptsObjectArgument) {
+                ((AcceptsObjectArgument) controller).setArgument(argument);
             }
             MainController.Tab activeTab = MainController.Tab.NONE;
             if ("YarnOverview".equals(viewName)) {

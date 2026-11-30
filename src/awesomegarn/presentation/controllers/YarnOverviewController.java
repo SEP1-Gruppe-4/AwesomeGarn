@@ -120,7 +120,7 @@ public class YarnOverviewController implements Initializable {
     }
 
     private void editYarn(Yarn yarn) {
-        ViewManager.showView("EditYarn");
+        ViewManager.showView("EditYarn", yarn);
     }
 
     /** Åbner bekræftelsesdialogen. Ved bekræftelse: dataManager.deleteYarn(yarn) */
