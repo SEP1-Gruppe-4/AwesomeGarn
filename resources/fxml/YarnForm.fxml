@@ -162,8 +162,11 @@
                         <Image url="@../images/icon_fiber.png"/>
                     </image>
                 </ImageView>
-                <TextField fx:id="fiberField" promptText="Fx 70% uld, 30% bomuld" GridPane.columnIndex="2"
-                           GridPane.rowIndex="0"/>
+                <VBox spacing="3" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                    <TextField fx:id="fiberField" promptText="Fx 70% uld, 30% bomuld"/>
+                    <Label fx:id="fiberError" managed="false" styleClass="field-error-text" visible="false"
+                           wrapText="true"/>
+                </VBox>
 
                 <Label styleClass="form-label" text="Producent" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
                 <ImageView fitHeight="24" fitWidth="24" preserveRatio="true" smooth="true" GridPane.columnIndex="1"
