@@ -1,4 +1,4 @@
-package awesomegarn.presentation.overview;
+package awesomegarn.presentation.controllers;
 
 import awesomegarn.domain.Yarn;
 import awesomegarn.persistence.DataManager;
@@ -58,7 +58,7 @@ public class YarnOverviewController implements Initializable {
     // TODO: private YarnFilter filter; private SortOption sort;  (huskes, mens man er på andre sider)
 
     /** Oprettes af ControllerFactory. */
-    public YarnOverviewController(ViewManager viewManager, DataManager dataManager) {
+    public YarnOverviewController(DataManager dataManager) {
         // TODO: gem referencer, opret filter og sort
     }
 
@@ -77,7 +77,7 @@ public class YarnOverviewController implements Initializable {
 
     @FXML
     private void onAddYarn() {
-        // TODO: viewManager.showAddYarn()
+        ViewManager.showView("AddYarn");
     }
 
     /** "Nulstil filtre": rydder de fire filtre, men IKKE søgefeltet. */
@@ -110,7 +110,7 @@ public class YarnOverviewController implements Initializable {
     }
 
     private void editYarn(Yarn yarn) {
-        // TODO: viewManager.showEditYarn(yarn)
+        ViewManager.showView("EditYarn");
     }
 
     /** Åbner bekræftelsesdialogen. Ved bekræftelse: dataManager.deleteYarn(yarn), refresh(). Ved DataStorageException: viewManager.showStorageError(e). */

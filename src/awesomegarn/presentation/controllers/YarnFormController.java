@@ -1,9 +1,10 @@
-package awesomegarn.presentation.yarnform;
+package awesomegarn.presentation.controllers;
 
 import awesomegarn.domain.Material;
 import awesomegarn.domain.WashingInstruction;
 import awesomegarn.domain.Yarn;
 import awesomegarn.domain.YarnColor;
+import awesomegarn.persistence.DataManager;
 import awesomegarn.presentation.core.ValidationResult;
 import awesomegarn.presentation.core.ViewManager;
 import awesomegarn.presentation.core.YarnData;
@@ -57,8 +58,8 @@ public class YarnFormController implements Initializable {
     // TODO: private String errorTitle, errorIntro;
 
     /** Oprettes af ControllerFactory (også når formularen inkluderes i Add/Edit). */
-    public YarnFormController(ViewManager viewManager) {
-        // TODO: gem viewManager
+    public YarnFormController(DataManager dataManager) {
+        // TODO: gem dataManager
     }
 
     /** Kaldes af FXMLLoader, når @FXML-felterne er sat. Engangsopsætning, der er ens for Tilføj og Rediger. */
@@ -77,12 +78,12 @@ public class YarnFormController implements Initializable {
 
     @FXML
     private void onBack() {
-        // TODO: viewManager.showOverview()
+        ViewManager.showView("YarnOverview");
     }
 
     @FXML
     private void onCancel() {
-        // TODO: viewManager.showOverview()
+        ViewManager.showView("YarnOverview");
     }
 
     /**

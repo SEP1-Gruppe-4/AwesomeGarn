@@ -13,7 +13,7 @@
      og vælger garnikon (yarnIcon) ud fra farven. -->
 <VBox maxHeight="-Infinity" maxWidth="-Infinity" prefWidth="440" styleClass="dialog"
       xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="awesomegarn.presentation.dialog.ConfirmDeleteDialogController">
+      fx:controller="awesomegarn.presentation.controllers.ConfirmDeleteDialogController">
     <HBox alignment="CENTER_LEFT" spacing="10" styleClass="dialog-header">
         <ImageView fitHeight="26" fitWidth="26" preserveRatio="true" smooth="true">
             <image>

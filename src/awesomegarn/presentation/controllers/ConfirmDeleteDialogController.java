@@ -1,4 +1,4 @@
-package awesomegarn.presentation.dialog;
+package awesomegarn.presentation.controllers;
 
 import awesomegarn.domain.Yarn;
 import javafx.fxml.FXML;

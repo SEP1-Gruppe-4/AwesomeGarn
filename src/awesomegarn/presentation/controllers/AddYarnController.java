@@ -1,9 +1,8 @@
-package awesomegarn.presentation.addyarn;
+package awesomegarn.presentation.controllers;
 
 import awesomegarn.persistence.DataManager;
 import awesomegarn.presentation.core.ValidationResult;
 import awesomegarn.presentation.core.YarnData;
-import awesomegarn.presentation.yarnform.YarnFormController;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 
