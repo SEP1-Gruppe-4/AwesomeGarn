@@ -105,7 +105,12 @@ public class YarnOverviewController implements Initializable {
     /** "Nulstil filtre": rydder de fire filtre, men IKKE søgefeltet. */
     @FXML
     private void onResetFilters() {
-        // TODO
+        colorFilter.setValue(null);
+        materialFilter.setValue(null);
+        manufacturerFilter.setValue(null);
+        needleFilter.setValue(null);
+        filter.reset();
+        refreshTable();
     }
 
     /** Klik på en kolonneoverskrift. Labelens id er navnet på SortOption.SortField (fx "COLOR"). */
