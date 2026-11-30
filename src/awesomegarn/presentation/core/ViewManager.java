@@ -1,6 +1,8 @@
 package awesomegarn.presentation.core;
 
+import awesomegarn.domain.Yarn;
 import awesomegarn.persistence.DataStorageException;
+import awesomegarn.presentation.controllers.ConfirmDeleteDialogController;
 import awesomegarn.presentation.controllers.ErrorDialogController;
 import awesomegarn.presentation.controllers.MainController;
 import javafx.fxml.FXMLLoader;
@@ -62,6 +64,26 @@ public class ViewManager {
             e.printStackTrace();
             Alert error = new Alert(Alert.AlertType.ERROR, "Cannot find view: " + viewName);
             error.show();
+        }
+    }
+
+    public static void showConfirmDelete(Yarn yarn, Runnable onConfirm) {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    ViewManager.class.getResource(fxmlDirectoryPath + "ConfirmDeleteDialog.fxml"));
+            Parent dialog = loader.load();
+
+            ConfirmDeleteDialogController controller = loader.getController();
+            controller.setup(yarn,
+                    () -> {
+                        mainController.closeOverlay();
+                        onConfirm.run();
+                    },
+                    () -> mainController.closeOverlay());
+
+            mainController.showOverlay(dialog);
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 

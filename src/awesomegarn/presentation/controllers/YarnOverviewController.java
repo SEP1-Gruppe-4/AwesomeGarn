@@ -114,7 +114,23 @@ public class YarnOverviewController implements Initializable {
         // TODO: find felt via ((Node) event.getSource()).getId(), skift mellem stigende/faldende, refreshTable()
     }
 
-    // ---------- hjælpemetoder (forslag) ----------
+    private void editYarn(Yarn yarn) {
+        ViewManager.showView("EditYarn");
+    }
+
+    /** Åbner bekræftelsesdialogen. Ved bekræftelse: dataManager.deleteYarn(yarn) */
+    private void deleteYarn(Yarn yarn) {
+        ViewManager.showConfirmDelete(yarn, () -> {
+            try {
+                dataManager.deleteYarn(yarn);
+                refresh();
+            } catch (DataStorageException e) {
+                ViewManager.showStorageError(e);
+            }
+        });
+    }
+
+    // ---------- hjælpemetoder  ----------
 
     /** Cell value factories og cell factories: farveikon + tekst, vaskeikon, rediger- og slet-knapper. */
     private void setupColumns() {
@@ -159,15 +175,6 @@ public class YarnOverviewController implements Initializable {
         } else {
             shownCountLabel.setText("");
         }
-    }
-
-    private void editYarn(Yarn yarn) {
-        ViewManager.showView("EditYarn");
-    }
-
-    /** Åbner bekræftelsesdialogen. Ved bekræftelse: dataManager.deleteYarn(yarn), refresh(). Ved DataStorageException: viewManager.showStorageError(e). */
-    private void deleteYarn(Yarn yarn) {
-        // TODO: viewManager.showConfirmDelete(yarn, () -> { ... })
     }
 
     private void show(Node node, boolean visible) {
