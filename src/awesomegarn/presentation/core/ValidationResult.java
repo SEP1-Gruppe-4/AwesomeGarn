@@ -5,22 +5,28 @@ import java.util.List;
 /** Resultatet af en validering: en liste af fejl (felt + besked). */
 public class ValidationResult {
 
-    public enum Field { COLOR, MATERIAL, WEIGHT, SKEINS, NEEDLE }
+    public enum Field { COLOR, MATERIAL, WEIGHT, SKEINS, NEEDLE, FIBER_COMPOSITION }
 
     public static class FieldError {
+        private final Field field;
+        private final String message;
+
         public FieldError(Field field, String message) {
-            // TODO
+            this.field = field;
+            this.message = message;
         }
 
-        public Field getField() { throw new UnsupportedOperationException("TODO"); }
-        public String getMessage() { throw new UnsupportedOperationException("TODO"); }
+        public Field getField() { return field; }
+        public String getMessage() { return message; }
     }
+
+    private final List<FieldError> errors = new java.util.ArrayList<>();
 
     public void add(Field field, String message) {
-        // TODO
+        errors.add(new FieldError(field, message));
     }
 
-    public boolean isValid() { throw new UnsupportedOperationException("TODO"); }
+    public boolean isValid() { return errors.isEmpty(); }
 
-    public List<FieldError> getErrors() { throw new UnsupportedOperationException("TODO"); }
+    public List<FieldError> getErrors() { return List.copyOf(errors); }
 }
