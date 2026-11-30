@@ -3,7 +3,12 @@ package awesomegarn.presentation.core;
 import awesomegarn.domain.Statistics;
 import awesomegarn.domain.Yarn;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import awesomegarn.domain.Material;
+import java.util.Comparator;
 
 /** Udregner statistikken (FK-12) ud fra beholdningen. Beregnes på ny, hver gang statistikfanen åbnes. */
 public class StatisticsCalculator {
@@ -14,7 +19,39 @@ public class StatisticsCalculator {
      * sorteret med flest typer først. Procenterne skal udregnes, ikke hardcodes.
      */
     public Statistics calculate(List<Yarn> yarns) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        List<Yarn> data = yarns == null ? List.of() : yarns;
+        int totalSkeins = 0;
+        double totalWeight = 0;
+        Map<Material, int[]> totals = new EnumMap<>(Material.class);
+        int actualYarnTypes = 0;
+
+        for (Yarn yarn : data) {
+            if (yarn == null) continue;
+            actualYarnTypes++;
+            totalSkeins += yarn.getNumberOfSkeins();
+            totalWeight += yarn.getWeight();
+
+            Material material = yarn.getMaterial();
+            if (material != null) {
+                int[] counts = totals.computeIfAbsent(material, key -> new int[2]);
+                counts[0]++;
+                counts[1] += yarn.getNumberOfSkeins();
+            }
+        }
+
+        List<Statistics.MaterialStat> materialStats = new ArrayList<>();
+        for (Map.Entry<Material, int[]> entry : totals.entrySet()) {
+            int[] counts = entry.getValue();
+            double percent = actualYarnTypes == 0
+                ? 0
+                : counts[0] * 100.0 / actualYarnTypes;
+            materialStats.add(new Statistics.MaterialStat(
+                entry.getKey(), counts[0], counts[1], percent));
+        }
+        materialStats.sort(Comparator
+            .comparingInt(Statistics.MaterialStat::getYarnTypes).reversed()
+            .thenComparing(stat -> stat.getMaterial().getLabel()));
+
+        return new Statistics(actualYarnTypes, totalSkeins, totalWeight, materialStats);
     }
 }
