@@ -1,4 +1,4 @@
-package awesomegarn.presentation.statistics;
+package awesomegarn.presentation.controllers;
 
 import awesomegarn.persistence.DataManager;
 import javafx.fxml.FXML;

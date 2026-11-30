@@ -11,7 +11,7 @@
 <!-- Hovedvinduets faste ramme: logo + faneknapper + indholdsområde. Views skiftes ind i contentHolder.
      overlayLayer ligger oven på alt og bruges til dialoger (fejl og sletning). -->
 <StackPane styleClass="app-root" xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="awesomegarn.presentation.main.MainController">
+           fx:controller="awesomegarn.presentation.controllers.MainController">
     <stylesheets>
         <URL value="@../css/style.css"/>
     </stylesheets>
@@ -26,7 +26,7 @@
         </StackPane>
 
         <HBox spacing="8" styleClass="nav-bar">
-            <Button fx:id="overviewTab" onAction="#onOverviewTab" styleClass="nav-button-active" text="Se oversigt"/>
+            <Button fx:id="overviewTab" onAction="#onOverviewTab" styleClass="nav-button" text="Se oversigt"/>
             <Button fx:id="statisticsTab" onAction="#onStatisticsTab" styleClass="nav-button" text="Se statistik"/>
         </HBox>
 

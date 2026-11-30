@@ -19,7 +19,7 @@
      Overskrift, undertekst og knaptekst sættes af controlleren, så Add og Edit kan genbruge den.
      Fejlteksterne under felterne er skjulte, indtil validering fejler. -->
 <VBox spacing="16" styleClass="form-card" xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="awesomegarn.presentation.yarnform.YarnFormController">
+      fx:controller="awesomegarn.presentation.controllers.YarnFormController">
     <padding>
         <Insets bottom="20" left="24" right="24" top="20"/>
     </padding>

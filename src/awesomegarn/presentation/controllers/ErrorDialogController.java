@@ -1,4 +1,4 @@
-package awesomegarn.presentation.dialog;
+package awesomegarn.presentation.controllers;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;

@@ -13,7 +13,7 @@
      Teksterne sættes af controlleren. messagesBox fyldes med én Label pr. fejlbesked (style: error-text). -->
 <VBox maxHeight="-Infinity" maxWidth="-Infinity" prefWidth="480" styleClass="dialog"
       xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="awesomegarn.presentation.dialog.ErrorDialogController">
+      fx:controller="awesomegarn.presentation.controllers.ErrorDialogController">
     <HBox alignment="CENTER_LEFT" spacing="10" styleClass="dialog-header">
         <ImageView fitHeight="26" fitWidth="26" preserveRatio="true" smooth="true">
             <image>

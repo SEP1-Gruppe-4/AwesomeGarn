@@ -44,6 +44,7 @@
 .filter-chip {
     -fx-background-color: #C9D1C1; -fx-background-radius: 14; -fx-pref-height: 28; -fx-pref-width: 128;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 3, 0, 0, 1);
+
 }
 .filter-chip .list-cell { -fx-background-color: transparent; -fx-text-fill: #0C2631; -fx-font-weight: bold; -fx-font-size: 12px; }
 .filter-chip .arrow-button { -fx-background-color: transparent; }

@@ -19,7 +19,7 @@
 <!-- Oversigten: filtre, søgning, tabel, SUM og tom-tilstande.
      Kolonneoverskrifterne er Labels, hvor id = navnet på SortField (bruges af onSortHeaderClicked). -->
 <VBox spacing="12" xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="awesomegarn.presentation.overview.YarnOverviewController">
+      fx:controller="awesomegarn.presentation.controllers.YarnOverviewController">
     <padding>
         <Insets bottom="18" left="24" right="24" top="16"/>
     </padding>
