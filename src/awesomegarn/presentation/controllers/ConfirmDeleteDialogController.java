@@ -5,6 +5,8 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
+import awesomegarn.presentation.core.NumberText;
+import javafx.scene.image.Image;
 
 /** Controller til ConfirmDeleteDialog.fxml: "Bekræft sletning" (FK-08). */
 public class ConfirmDeleteDialogController {
@@ -17,20 +19,27 @@ public class ConfirmDeleteDialogController {
     @FXML private Button cancelButton;
     @FXML private Button deleteButton;
 
-    // TODO: private Runnable onConfirm; private Runnable onCancel;
+    private Runnable onConfirm;
+    private Runnable onCancel;
 
     /** Udfylder garnets oplysninger (farve, materiale, vægt, antal nøgler) og vælger ikon ud fra farven. */
     public void setup(Yarn yarn, Runnable onConfirm, Runnable onCancel) {
-        // TODO
+        this.onConfirm = onConfirm;
+        this.onCancel = onCancel;
+        yarnIcon.setImage(new Image(getClass().getResource("/images/" + yarn.getColor().getIconName() + ".png").toExternalForm()));
+        colorLabel.setText("Farve: " + yarn.getColor().getLabel());
+        materialLabel.setText("Materiale: " + yarn.getMaterial().getLabel());
+        weightLabel.setText("Vægt: " + NumberText.grouped(yarn.getWeight()) + " g");
+        skeinsLabel.setText("Antal nøgler: " + yarn.getNumberOfSkeins());
     }
 
     @FXML
     private void onConfirm() {
-        // TODO: onConfirm.run()
+        if (onConfirm != null) onConfirm.run();
     }
 
     @FXML
     private void onCancel() {
-        // TODO: onCancel.run()
+        if (onCancel != null) onCancel.run();
     }
 }

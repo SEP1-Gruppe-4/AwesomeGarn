@@ -3,6 +3,7 @@ package awesomegarn.presentation.core;
 import awesomegarn.persistence.DataManager;
 import awesomegarn.persistence.FileDataManager;
 import awesomegarn.presentation.controllers.AddYarnController;
+import awesomegarn.presentation.controllers.MainController;
 import awesomegarn.presentation.controllers.ConfirmDeleteDialogController;
 import awesomegarn.presentation.controllers.ErrorDialogController;
 import awesomegarn.presentation.controllers.EditYarnController;
@@ -12,10 +13,12 @@ import awesomegarn.presentation.controllers.YarnFormController;
 import javafx.util.Callback;
 
 public class ControllerFactory implements Callback<Class<?>, Object> {
+    private final DataManager dataManager = new FileDataManager();
 
     @Override
     public Object call(Class<?> controllerType)
     {
+        if(controllerType == MainController.class) return new MainController();
         if(controllerType == AddYarnController.class) return new AddYarnController(getDataManager());
         if(controllerType == EditYarnController.class) return new EditYarnController(getDataManager());
         if(controllerType == YarnOverviewController.class) return new YarnOverviewController(getDataManager());
@@ -29,6 +32,6 @@ public class ControllerFactory implements Callback<Class<?>, Object> {
 
     private DataManager getDataManager()
     {
-        return new FileDataManager();
+        return dataManager;
     }
 }

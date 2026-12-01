@@ -35,6 +35,13 @@
 .danger-button .label { -fx-text-fill: #C80306; }
 .danger-button:hover { -fx-background-color: #F98E91; }
 .icon-button { -fx-background-color: transparent; -fx-font-size: 15px; -fx-cursor: hand; }
+.row-action-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-padding: 3;
+    -fx-cursor: hand;
+}
+.row-action-button:hover { -fx-background-color: #8BCFF7; }
 .row-button { -fx-background-color: #FDF2ED; -fx-background-radius: 6; -fx-padding: 4 7 4 7; -fx-cursor: hand;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 2, 0, 0, 1); }
 .row-button:hover { -fx-background-color: #8BCFF7; }

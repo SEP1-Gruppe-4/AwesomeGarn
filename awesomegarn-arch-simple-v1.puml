@@ -1,0 +1,316 @@
+@startuml AwesomeGarnArchitecture
+
+title Awesome Garn - Class Diagram
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam nodesep 40
+skinparam ranksep 50
+hide empty members
+
+package "awesomegarn" {
+    class Main {
+        +start(primaryStage: Stage): void
+    }
+}
+
+package "awesomegarn.presentation.core" {
+    class ViewManager {
+        {static} -contentHolder: StackPane
+        {static} -mainController: MainController
+        {static} +init(primaryStage: Stage, initialView: String): void
+        {static} +showView(viewName: String): void
+        {static} +showView(viewName: String, argument: String): void
+        {static} +showEdit(yarn: Yarn): void
+        {static} +showConfirmDelete(yarn: Yarn, onConfirm: Runnable): void
+        {static} +showStorageError(exception: DataStorageException): void
+        {static} +closeOverlay(): void
+    }
+
+    class ControllerFactory {
+        -dataManager: DataManager
+        +call(controllerType: Class): Object
+    }
+
+    class YarnData <<record>> {
+        +color: YarnColor
+        +material: Material
+        +weight: String
+        +skeins: String
+        +optionalDetails: String
+    }
+
+    class YarnValidator {
+        +validate(data: YarnData): ValidationResult
+        {static} +parseNumber(text: String): Double
+        {static} +parseSkeins(text: String): Integer
+    }
+
+    class ValidationResult {
+        -errors: List<FieldError>
+        +isValid(): boolean
+        +getErrors(): List<FieldError>
+    }
+
+    class FieldError {
+        -field: Field
+        -message: String
+    }
+
+    class YarnFilter {
+        -color: YarnColor
+        -material: Material
+        -manufacturer: String
+        -needleThickness: Double
+        -searchText: String
+        +reset(): void
+        +matches(yarn: Yarn): boolean
+    }
+
+    class SortOption {
+        -field: SortField
+        -ascending: boolean
+        +comparator(): Comparator<Yarn>
+    }
+
+    class StatisticsCalculator {
+        +calculate(yarns: List<Yarn>): Statistics
+    }
+
+}
+
+package "awesomegarn.presentation.controllers" {
+    class MainController {
+        +setContent(content: Node, activeTab: Tab): void
+        +showOverlay(dialog: Node): void
+        +closeOverlay(): void
+    }
+
+    class YarnOverviewController {
+        -dataManager: DataManager
+        -filter: YarnFilter
+        -sort: SortOption
+        +refresh(): void
+    }
+
+    class AddYarnController {
+        -dataManager: DataManager
+        -formController: YarnFormController
+        -registerYarn(data: YarnData): ValidationResult
+    }
+
+    class EditYarnController {
+        -dataManager: DataManager
+        -original: Yarn
+        -formController: YarnFormController
+        +setYarn(yarn: Yarn): void
+        -updateYarn(data: YarnData): ValidationResult
+    }
+
+    class YarnFormController {
+        -dataManager: DataManager
+        -submitAction: Function<YarnData, ValidationResult>
+        +setup(initial: Yarn, submitAction): void
+        -collect(): YarnData
+    }
+
+    class StatisticsController {
+        -dataManager: DataManager
+        +refresh(): void
+    }
+
+    class ErrorDialogController {
+        +setup(title, intro, messages, onClose): void
+    }
+
+    class ConfirmDeleteDialogController {
+        +setup(yarn: Yarn, onConfirm, onCancel): void
+    }
+}
+
+package "awesomegarn.persistence" {
+    interface DataManager {
+        +getAllYarns(): List<Yarn>
+        +addYarn(yarn: Yarn): void
+        +updateYarn(original: Yarn, updated: Yarn): void
+        +deleteYarn(yarn: Yarn): void
+    }
+
+    class FileDataManager {
+        -filePath: String
+        -data: DataContainer
+        +getAllYarns(): List<Yarn>
+        +addYarn(yarn: Yarn): void
+        +updateYarn(original: Yarn, updated: Yarn): void
+        +deleteYarn(yarn: Yarn): void
+        -loadData(): DataContainer
+        -saveData(data: DataContainer): void
+    }
+
+    class DataContainer {
+        -yarns: List<Yarn>
+        +DataContainer()
+        +getYarns(): List<Yarn>
+    }
+
+    class DataStorageException {
+        +DataStorageException(message: String, cause: Throwable)
+    }
+}
+
+package "awesomegarn.domain" {
+    class Yarn {
+        -color: YarnColor
+        -material: Material
+        -weight: double
+        -numberOfSkeins: int
+        -fiberComposition: String
+        -manufacturer: String
+        -dyeLotNumber: String
+        -recommendedNeedleThickness: Double
+        -washingInstruction: WashingInstruction
+        +isValidFiberComposition(composition: String): boolean
+    }
+
+    class Statistics {
+        -totalYarnTypes: int
+        -totalSkeins: int
+        -totalWeight: double
+        -materialStats: List<MaterialStat>
+    }
+
+    class MaterialStat {
+        -material: Material
+        -yarnTypes: int
+        -skeins: int
+        -percent: double
+    }
+}
+
+package "External JavaFX and Java types" {
+    abstract class Application
+    interface Callback
+    interface Initializable
+    interface Serializable
+    class Stage
+    class Node
+}
+
+class RuntimeException
+
+' Application startup and framework contracts
+Application <|-- Main
+Main ..> ViewManager
+Main ..> Stage
+Callback <|.. ControllerFactory
+Initializable <|.. YarnOverviewController
+Initializable <|.. AddYarnController
+Initializable <|.. YarnFormController
+RuntimeException <|-- DataStorageException
+
+' Navigation and controller construction
+ViewManager --> MainController
+ViewManager ..> ControllerFactory
+ViewManager ..> EditYarnController
+ViewManager ..> StatisticsController
+ViewManager ..> ErrorDialogController
+ViewManager ..> ConfirmDeleteDialogController
+ViewManager ..> Yarn
+ViewManager ..> DataStorageException
+ControllerFactory --> DataManager
+ControllerFactory ..> MainController
+ControllerFactory ..> YarnOverviewController
+ControllerFactory ..> AddYarnController
+ControllerFactory ..> EditYarnController
+ControllerFactory ..> YarnFormController
+ControllerFactory ..> StatisticsController
+ControllerFactory ..> ErrorDialogController
+ControllerFactory ..> ConfirmDeleteDialogController
+MainController ..> ViewManager
+
+' Domain and persistence
+DataManager <|.. FileDataManager
+DataManager ..> Yarn
+FileDataManager --> DataContainer
+DataContainer "1" *-- "0..*" Yarn
+DataStorageException ..> FileDataManager
+
+' UI workflows and application logic
+YarnOverviewController --> DataManager
+YarnOverviewController --> YarnFilter
+YarnOverviewController --> SortOption
+YarnOverviewController ..> Yarn
+YarnOverviewController ..> ViewManager
+AddYarnController --> DataManager
+AddYarnController --> YarnFormController
+AddYarnController ..> YarnData
+AddYarnController ..> YarnValidator
+AddYarnController ..> Yarn
+EditYarnController --> DataManager
+EditYarnController --> YarnFormController
+EditYarnController ..> YarnData
+EditYarnController ..> YarnValidator
+EditYarnController ..> Yarn
+YarnFormController ..> YarnData
+YarnFormController ..> ValidationResult
+YarnFormController ..> ViewManager
+YarnValidator ..> YarnData
+YarnValidator ..> ValidationResult
+YarnValidator ..> Yarn
+ValidationResult "1" *-- "0..*" FieldError
+YarnFilter ..> Yarn
+SortOption ..> Yarn
+
+' Statistics and confirmation dialog
+StatisticsController --> DataManager
+StatisticsController ..> StatisticsCalculator
+StatisticsController ..> Statistics
+StatisticsCalculator ..> Yarn
+StatisticsCalculator ..> Statistics
+Statistics "1" *-- "0..*" MaterialStat
+ConfirmDeleteDialogController ..> Yarn
+
+package "resources" {
+note right of MainController
+Main.fxml
+Persistent JavaFX shell with content and overlay layers.
+end note
+
+note right of YarnOverviewController
+YarnOverview.fxml
+end note
+
+note right of AddYarnController
+AddYarn.fxml includes YarnForm.fxml.
+end note
+
+note right of EditYarnController
+EditYarn.fxml includes YarnForm.fxml.
+end note
+
+note right of StatisticsController
+Statistics.fxml
+end note
+
+note right of ErrorDialogController
+ErrorDialog.fxml
+end note
+
+note right of ConfirmDeleteDialogController
+ConfirmDeleteDialog.fxml
+end note
+}
+
+note bottom of ControllerFactory
+Each FXML load creates a factory.
+Controllers created by a factory share its DataManager.
+end note
+
+note bottom of DataContainer
+Serialized file: data/yarn.bin
+end note
+
+
+@enduml

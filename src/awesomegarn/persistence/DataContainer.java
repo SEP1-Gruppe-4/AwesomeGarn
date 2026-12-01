@@ -1,5 +1,6 @@
 package awesomegarn.persistence;
 
+import awesomegarn.domain.Yarn;
 import java.io.Serializable;
 
 /**
@@ -8,6 +9,17 @@ import java.io.Serializable;
  */
 public class DataContainer implements Serializable {
     private static final long serialVersionUID = 1L;
+    private final java.util.List<Yarn> yarns;
 
-    // TODO: private List<Yarn> yarns;  + konstruktør og getter
+    public DataContainer() {
+        this(new java.util.ArrayList<>());
+    }
+
+    public DataContainer(java.util.List<Yarn> yarns) {
+        this.yarns = yarns;
+    }
+
+    public java.util.List<Yarn> getYarns() {
+        return yarns;
+    }
 }

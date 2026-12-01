@@ -4,6 +4,7 @@ import awesomegarn.domain.Yarn;
 import awesomegarn.persistence.DataManager;
 import awesomegarn.presentation.core.ValidationResult;
 import awesomegarn.presentation.core.YarnData;
+import awesomegarn.presentation.core.YarnValidator;
 import javafx.fxml.FXML;
 
 /**
@@ -14,11 +15,12 @@ public class EditYarnController {
 
     @FXML private YarnFormController formController;
 
-    // TODO: private DataManager dataManager; private Yarn original;
+    private DataManager dataManager;
+    private Yarn original;
 
     /** Oprettes af ControllerFactory. */
     public EditYarnController(DataManager dataManager) {
-        // TODO: gem dataManager
+        this.dataManager = dataManager;
     }
 
     /**
@@ -26,7 +28,16 @@ public class EditYarnController {
      * så det kan ikke gives i konstruktøren). Gemmer original og kalder formController.setup(...) med yarn som initial.
      */
     public void setYarn(Yarn yarn) {
-        // TODO
+        this.original = yarn;
+        formController.setup(
+                "Rediger garn",
+                "Rediger garnets oplysninger.",
+                "Gem ændringer",
+                "",
+                "Fejl ved redigering",
+                "Garnet kunne ikke gemmes, fordi der er fejl i dine oplysninger.",
+                yarn,
+                this::updateYarn);
     }
 
     /**
@@ -34,7 +45,28 @@ public class EditYarnController {
      * DataStorageException kastes videre (formularen viser den). Ugyldigt input ændrer ingenting.
      */
     private ValidationResult updateYarn(YarnData data) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        YarnValidator validator = new YarnValidator();
+        ValidationResult result = validator.validate(data);
+        if (!result.isValid()) return result;
+        Double needle = data.needleThickness() == null || data.needleThickness().isBlank()
+                ? null : YarnValidator.parseNumber(data.needleThickness());
+        Yarn updated = new Yarn(
+                data.color(),
+                data.material(),
+                YarnValidator.parseNumber(data.weight()),
+                YarnValidator.parseSkeins(data.skeins()),
+                normalize(data.fiberComposition()),
+                normalize(data.manufacturer()),
+                normalize(data.dyeLotNumber()),
+                needle,
+                data.washingInstruction());
+        dataManager.updateYarn(original, updated);
+        return result;
+    }
+
+    private static String normalize(String value) {
+        if (value == null) return null;
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 }
