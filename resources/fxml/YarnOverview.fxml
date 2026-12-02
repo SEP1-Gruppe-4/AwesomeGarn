@@ -111,7 +111,7 @@
                                styleClass="sort-header" text="Fiber  ▴▾"/>
                     </graphic>
                 </TableColumn>
-                <!-- Rediger- og slet-knapper pr. række laves i controlleren (cell factory) -->
+                <!-- Rediger- og slet-knapper pr. række laves i controlleren -->
                 <TableColumn fx:id="actionsColumn" maxWidth="90" minWidth="90" prefWidth="90" reorderable="false"
                              sortable="false"/>
             </columns>

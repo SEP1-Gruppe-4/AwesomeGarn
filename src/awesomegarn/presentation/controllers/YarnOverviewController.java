@@ -7,6 +7,7 @@ import awesomegarn.presentation.core.NumberText;
 import awesomegarn.presentation.core.SortOption;
 import awesomegarn.presentation.core.ViewManager;
 import awesomegarn.presentation.core.YarnFilter;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
@@ -41,17 +42,18 @@ public class YarnOverviewController implements Initializable {
     @FXML private TextField searchField;
 
     // ----- tabel -----
+    // Hver kolonne viser en tekst (String) for et Yarn.
+    // TODO: actionsColumn (rediger/slet) er endnu ikke koblet til controlleren.
     @FXML private TableView<Yarn> yarnTable;
-    @FXML private TableColumn<Yarn, Yarn> colorColumn;
-    @FXML private TableColumn<Yarn, Yarn> weightColumn;
-    @FXML private TableColumn<Yarn, Yarn> skeinsColumn;
-    @FXML private TableColumn<Yarn, Yarn> materialColumn;
-    @FXML private TableColumn<Yarn, Yarn> manufacturerColumn;
-    @FXML private TableColumn<Yarn, Yarn> needleColumn;
-    @FXML private TableColumn<Yarn, Yarn> washingColumn;
-    @FXML private TableColumn<Yarn, Yarn> dyeLotColumn;
-    @FXML private TableColumn<Yarn, Yarn> fiberColumn;
-    @FXML private TableColumn<Yarn, Yarn> actionsColumn;
+    @FXML private TableColumn<Yarn, String> colorColumn;
+    @FXML private TableColumn<Yarn, String> weightColumn;
+    @FXML private TableColumn<Yarn, String> skeinsColumn;
+    @FXML private TableColumn<Yarn, String> materialColumn;
+    @FXML private TableColumn<Yarn, String> manufacturerColumn;
+    @FXML private TableColumn<Yarn, String> needleColumn;
+    @FXML private TableColumn<Yarn, String> washingColumn;
+    @FXML private TableColumn<Yarn, String> dyeLotColumn;
+    @FXML private TableColumn<Yarn, String> fiberColumn;
 
     // ----- tom-tilstande og bundlinje -----
     @FXML private VBox noYarnState;
@@ -75,14 +77,45 @@ public class YarnOverviewController implements Initializable {
     public void initialize(URL url, ResourceBundle resourceBundle) {
         setupColumns();
         refresh();
-        // TODO: fillFilters();
+    }
 
-        // colorFilter.setOnAction(event -> filtersChanged());
-//        materialFilter.setOnAction(event -> filtersChanged());
-//        manufacturerFilter.setOnAction(event -> filtersChanged());
-//        needleFilter.setOnAction(event -> filtersChanged());
-//        searchField.textProperty().addListener((observable, oldText, newText) -> filtersChanged());
-        // TODO: kald setupColumns(), og tilføj lyttere på filtre og søgefelt
+    /** Fortæller hver kolonne, hvilken tekst den skal vise for et Yarn. */
+    private void setupColumns() {
+        colorColumn.setCellValueFactory(c ->
+                new SimpleStringProperty(String.valueOf(c.getValue().getColor())));
+
+        weightColumn.setCellValueFactory(c ->
+                new SimpleStringProperty(NumberText.grouped(c.getValue().getWeight()) + " g"));
+
+        skeinsColumn.setCellValueFactory(c ->
+                new SimpleStringProperty(String.valueOf(c.getValue().getNumberOfSkeins())));
+
+        materialColumn.setCellValueFactory(c ->
+                new SimpleStringProperty(String.valueOf(c.getValue().getMaterial())));
+
+        manufacturerColumn.setCellValueFactory(c ->
+                new SimpleStringProperty(orDash(c.getValue().getManufacturer())));
+
+        needleColumn.setCellValueFactory(c -> {
+            Double needle = c.getValue().getRecommendedNeedleThickness();
+            return new SimpleStringProperty(needle == null ? "–" : String.valueOf(needle));
+        });
+
+        washingColumn.setCellValueFactory(c -> {
+            Object washing = c.getValue().getWashingInstruction();
+            return new SimpleStringProperty(washing == null ? "–" : String.valueOf(washing));
+        });
+
+        dyeLotColumn.setCellValueFactory(c ->
+                new SimpleStringProperty(orDash(c.getValue().getDyeLotNumber())));
+
+        fiberColumn.setCellValueFactory(c ->
+                new SimpleStringProperty(orDash(c.getValue().getFiberComposition())));
+    }
+
+    /** Valgfrie felter kan være null eller tomme; vis en bindestreg i så fald. */
+    private String orDash(String value) {
+        return (value == null || value.isBlank()) ? "–" : value;
     }
 
     /** Kaldes, når oversigten vises, og når beholdningen er ændret. */
@@ -136,16 +169,6 @@ public class YarnOverviewController implements Initializable {
     }
 
     // ---------- hjælpemetoder  ----------
-
-    /** Cell value factories og cell factories: farveikon + tekst, vaskeikon, rediger- og slet-knapper. */
-    private void setupColumns() {
-        // TODO
-    }
-
-    /** Fylder filter-dropdowns: farve og materiale fra enums, producent og pind fra beholdningen (+ "Alle"). */
-    private void refreshFilterOptions() {
-        // TODO
-    }
 
     /** Henter synlige garn (filter + sortering), skifter mellem tabel/tom-tilstande og opdaterer SUM og "Viser X af Y". */
     private void refreshTable() {
