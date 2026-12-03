@@ -1,5 +1,6 @@
 package awesomegarn.presentation.core;
 
+import awesomegarn.persistence.DataStorageException;
 import awesomegarn.presentation.controllers.MainController;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -9,6 +10,7 @@ import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.util.List;
 
 public class ViewManager {
     private static StackPane contentHolder;
@@ -61,4 +63,15 @@ public class ViewManager {
             error.show();
         }
     }
+
+  public static void showStorageError(DataStorageException exception)
+  {
+
+  }
+
+  public static void showValidationError(String errorTitle, String errorIntro,
+      List<String> messages)
+  {
+
+  }
 }
