@@ -2,9 +2,15 @@ package awesomegarn.presentation.controllers;
 
 import awesomegarn.domain.Yarn;
 import awesomegarn.persistence.DataManager;
+import awesomegarn.persistence.DataStorageException;
+import awesomegarn.presentation.core.NumberText;
+import awesomegarn.presentation.core.SortOption;
 import awesomegarn.presentation.core.ViewManager;
+import awesomegarn.presentation.core.YarnFilter;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -15,11 +21,12 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.VBox;
 
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
  * Controller til YarnOverview.fxml: filtre, søgning, sortering, tabel, SUM og tom-tilstande
- * (FK-04, FK-05, FK-06, FK-09, FK-10, FK-11).
  * Forretningslogikken (filtrering, sortering, summer) ligger her i presentation-laget og bruger
  * YarnFilter og SortOption på listen fra DataManager.
  */
@@ -35,17 +42,18 @@ public class YarnOverviewController implements Initializable {
     @FXML private TextField searchField;
 
     // ----- tabel -----
+    // Hver kolonne viser en tekst (String) for et Yarn.
+    // TODO: actionsColumn (rediger/slet) er endnu ikke koblet til controlleren.
     @FXML private TableView<Yarn> yarnTable;
-    @FXML private TableColumn<Yarn, Yarn> colorColumn;
-    @FXML private TableColumn<Yarn, Yarn> weightColumn;
-    @FXML private TableColumn<Yarn, Yarn> skeinsColumn;
-    @FXML private TableColumn<Yarn, Yarn> materialColumn;
-    @FXML private TableColumn<Yarn, Yarn> manufacturerColumn;
-    @FXML private TableColumn<Yarn, Yarn> needleColumn;
-    @FXML private TableColumn<Yarn, Yarn> washingColumn;
-    @FXML private TableColumn<Yarn, Yarn> dyeLotColumn;
-    @FXML private TableColumn<Yarn, Yarn> fiberColumn;
-    @FXML private TableColumn<Yarn, Yarn> actionsColumn;
+    @FXML private TableColumn<Yarn, String> colorColumn;
+    @FXML private TableColumn<Yarn, String> weightColumn;
+    @FXML private TableColumn<Yarn, String> skeinsColumn;
+    @FXML private TableColumn<Yarn, String> materialColumn;
+    @FXML private TableColumn<Yarn, String> manufacturerColumn;
+    @FXML private TableColumn<Yarn, String> needleColumn;
+    @FXML private TableColumn<Yarn, String> washingColumn;
+    @FXML private TableColumn<Yarn, String> dyeLotColumn;
+    @FXML private TableColumn<Yarn, String> fiberColumn;
 
     // ----- tom-tilstande og bundlinje -----
     @FXML private VBox noYarnState;
@@ -54,23 +62,70 @@ public class YarnOverviewController implements Initializable {
     @FXML private Label skeinsSummaryLabel;
     @FXML private Label shownCountLabel;
 
-    // TODO: private ViewManager viewManager; private DataManager dataManager;
-    // TODO: private YarnFilter filter; private SortOption sort;  (huskes, mens man er på andre sider)
+    private final DataManager dataManager;
+    private YarnFilter filter;
+    private SortOption sort;
+    private List<Yarn> allYarns = new ArrayList<>();
 
-    /** Oprettes af ControllerFactory. */
     public YarnOverviewController(DataManager dataManager) {
-        // TODO: gem referencer, opret filter og sort
+        this.dataManager = dataManager;
+        this.filter = new YarnFilter();
+        this.sort = SortOption.NONE;
     }
 
-    /** Kaldes af FXMLLoader, når @FXML-felterne er sat. */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        // TODO: kald setupColumns(), og tilføj lyttere på filtre og søgefelt
+        setupColumns();
+        refresh();
+    }
+
+    /** Fortæller hver kolonne, hvilken tekst den skal vise for et Yarn. */
+    private void setupColumns() {
+        colorColumn.setCellValueFactory(c ->
+                new SimpleStringProperty(String.valueOf(c.getValue().getColor())));
+
+        weightColumn.setCellValueFactory(c ->
+                new SimpleStringProperty(NumberText.grouped(c.getValue().getWeight()) + " g"));
+
+        skeinsColumn.setCellValueFactory(c ->
+                new SimpleStringProperty(String.valueOf(c.getValue().getNumberOfSkeins())));
+
+        materialColumn.setCellValueFactory(c ->
+                new SimpleStringProperty(String.valueOf(c.getValue().getMaterial())));
+
+        manufacturerColumn.setCellValueFactory(c ->
+                new SimpleStringProperty(orDash(c.getValue().getManufacturer())));
+
+        needleColumn.setCellValueFactory(c -> {
+            Double needle = c.getValue().getRecommendedNeedleThickness();
+            return new SimpleStringProperty(needle == null ? "–" : String.valueOf(needle));
+        });
+
+        washingColumn.setCellValueFactory(c -> {
+            Object washing = c.getValue().getWashingInstruction();
+            return new SimpleStringProperty(washing == null ? "–" : String.valueOf(washing));
+        });
+
+        dyeLotColumn.setCellValueFactory(c ->
+                new SimpleStringProperty(orDash(c.getValue().getDyeLotNumber())));
+
+        fiberColumn.setCellValueFactory(c ->
+                new SimpleStringProperty(orDash(c.getValue().getFiberComposition())));
+    }
+
+    /** Valgfrie felter kan være null eller tomme; vis en bindestreg i så fald. */
+    private String orDash(String value) {
+        return (value == null || value.isBlank()) ? "–" : value;
     }
 
     /** Kaldes, når oversigten vises, og når beholdningen er ændret. */
     public void refresh() {
-        // TODO: refreshFilterOptions() + refreshTable()
+        try {
+            allYarns = dataManager.getAllYarns();
+        } catch (DataStorageException e) {
+            ViewManager.showStorageError(e);
+        }
+        refreshTable();
     }
 
     // ---------- handlere fra FXML ----------
@@ -83,7 +138,12 @@ public class YarnOverviewController implements Initializable {
     /** "Nulstil filtre": rydder de fire filtre, men IKKE søgefeltet. */
     @FXML
     private void onResetFilters() {
-        // TODO
+        colorFilter.setValue(null);
+        materialFilter.setValue(null);
+        manufacturerFilter.setValue(null);
+        needleFilter.setValue(null);
+        filter.reset();
+        refreshTable();
     }
 
     /** Klik på en kolonneoverskrift. Labelens id er navnet på SortOption.SortField (fx "COLOR"). */
@@ -92,29 +152,61 @@ public class YarnOverviewController implements Initializable {
         // TODO: find felt via ((Node) event.getSource()).getId(), skift mellem stigende/faldende, refreshTable()
     }
 
-    // ---------- hjælpemetoder (forslag) ----------
-
-    /** Cell value factories og cell factories: farveikon + tekst, vaskeikon, rediger- og slet-knapper. */
-    private void setupColumns() {
-        // TODO
+    private void editYarn(Yarn yarn) {
+        ViewManager.showView("EditYarn", yarn);
     }
 
-    /** Fylder filter-dropdowns: farve og materiale fra enums, producent og pind fra beholdningen (+ "Alle"). */
-    private void refreshFilterOptions() {
-        // TODO
+    /** Åbner bekræftelsesdialogen. Ved bekræftelse: dataManager.deleteYarn(yarn) */
+    private void deleteYarn(Yarn yarn) {
+        ViewManager.showConfirmDelete(yarn, () -> {
+            try {
+                dataManager.deleteYarn(yarn);
+                refresh();
+            } catch (DataStorageException e) {
+                ViewManager.showStorageError(e);
+            }
+        });
     }
+
+    // ---------- hjælpemetoder  ----------
 
     /** Henter synlige garn (filter + sortering), skifter mellem tabel/tom-tilstande og opdaterer SUM og "Viser X af Y". */
     private void refreshTable() {
-        // TODO
+        List<Yarn> shown = new ArrayList<>();
+        for (Yarn yarn : allYarns) {
+            if (filter.matches(yarn)) {
+                shown.add(yarn);
+            }
+        }
+        if (sort.getField() != null) {
+            shown.sort(sort.comparator());
+        }
+        yarnTable.getItems().setAll(shown);
+
+        boolean noYarn = allYarns.isEmpty();
+        boolean noMatch = !noYarn && shown.isEmpty();
+        show(yarnTable, !noYarn && !noMatch);
+        show(noYarnState, noYarn);
+        show(noMatchState, noMatch);
+
+        double totalWeight = 0;
+        int totalSkeins = 0;
+        for (Yarn yarn : shown) {
+            totalWeight += yarn.getWeight();
+            totalSkeins += yarn.getNumberOfSkeins();
+        }
+        weightSummaryLabel.setText("Samlet vægt: " + NumberText.grouped(totalWeight) + " g");
+        skeinsSummaryLabel.setText("Antal nøgler: " + totalSkeins);
+
+        if (filter.isNarrowing()) {
+            shownCountLabel.setText("Viser " + shown.size() + " af " + allYarns.size() + " garn");
+        } else {
+            shownCountLabel.setText("");
+        }
     }
 
-    private void editYarn(Yarn yarn) {
-        ViewManager.showView("EditYarn");
-    }
-
-    /** Åbner bekræftelsesdialogen. Ved bekræftelse: dataManager.deleteYarn(yarn), refresh(). Ved DataStorageException: viewManager.showStorageError(e). */
-    private void deleteYarn(Yarn yarn) {
-        // TODO: viewManager.showConfirmDelete(yarn, () -> { ... })
+    private void show(Node node, boolean visible) {
+        node.setVisible(visible);
+        node.setManaged(visible);
     }
 }

@@ -26,11 +26,15 @@ public class MainController {
 
     /** Viser en dialog oven på siden (gør overlayLayer synlig og managed). */
     public void showOverlay(Node dialog) {
-        // TODO
+        overlayLayer.getChildren().setAll(dialog);
+        overlayLayer.setManaged(true);
+        overlayLayer.setVisible(true);
     }
 
     public void closeOverlay() {
-        // TODO: ryd og skjul overlayLayer (visible = false, managed = false)
+        overlayLayer.getChildren().clear();
+        overlayLayer.setVisible(false);
+        overlayLayer.setManaged(false);
     }
 
     @FXML
