@@ -18,7 +18,6 @@ import java.io.IOException;
 import java.util.List;
 
 public class ViewManager {
-    private static StackPane contentHolder;
     private static MainController mainController;
     private static final String fxmlDirectoryPath = "/fxml/";
 
@@ -28,7 +27,6 @@ public class ViewManager {
         loader.setControllerFactory(new ControllerFactory());
         StackPane root = loader.load();
 
-        contentHolder = (StackPane) loader.getNamespace().get("contentHolder");
         mainController = loader.getController();
 
         Scene scene = new Scene(root, 1100, 720);

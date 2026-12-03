@@ -10,9 +10,6 @@ import awesomegarn.presentation.core.StatisticsCalculator;
 import awesomegarn.presentation.core.NumberText;
 import awesomegarn.domain.Statistics;
 import javafx.collections.FXCollections;
-import javafx.scene.chart.PieChart;
-import javafx.scene.control.Label;
-import javafx.scene.layout.GridPane;
 
 /**
  * Controller til Statistics.fxml (FK-12, US-09): samlet antal nøgler, samlet vægt og garntyper pr. primær fiber.

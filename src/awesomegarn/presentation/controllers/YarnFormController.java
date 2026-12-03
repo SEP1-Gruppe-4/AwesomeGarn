@@ -20,8 +20,6 @@ import java.net.URL;
 import java.util.ResourceBundle;
 import java.util.function.Function;
 import javafx.scene.control.SpinnerValueFactory;
-import javafx.scene.control.TextFormatter;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import awesomegarn.presentation.core.NumberText;
 import java.util.stream.Collectors;
@@ -85,7 +83,7 @@ public class YarnFormController implements Initializable {
         washingBox.setCellFactory(combo -> washingCell());
     }
 
-    /** Kaldes af Add/Edit-controlleren. initial er null ved "Tilføj". */
+    /** Kaldes af Add/Edit-controlleren. Initial er null ved "Tilføj". */
     public void setup(String title, String subtitle, String submitText, String note,
                       String errorTitle, String errorIntro, Yarn initial,
                       Function<YarnData, ValidationResult> submitAction) {

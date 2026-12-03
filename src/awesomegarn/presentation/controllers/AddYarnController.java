@@ -3,7 +3,6 @@ package awesomegarn.presentation.controllers;
 import awesomegarn.persistence.DataManager;
 import awesomegarn.domain.Yarn;
 import awesomegarn.presentation.core.YarnValidator;
-import awesomegarn.presentation.core.NumberText;
 import awesomegarn.presentation.core.ValidationResult;
 import awesomegarn.presentation.core.YarnData;
 import javafx.fxml.FXML;
