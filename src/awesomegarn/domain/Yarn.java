@@ -13,6 +13,8 @@ public class Yarn implements Serializable {
     private static final long serialVersionUID = 1L;
     private static final Pattern FIBER_COMPONENT = Pattern.compile("([0-9]+)\\s*%\\s*([^,%]+)");
 
+    private int id;
+
     // Obligatoriske felter
     private final YarnColor color;
     private final Material material;
@@ -38,6 +40,14 @@ public class Yarn implements Serializable {
         this.dyeLotNumber = dyeLotNumber;
         this.recommendedNeedleThickness = recommendedNeedleThickness;
         this.washingInstruction = washingInstruction;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public YarnColor getColor() { return color; }

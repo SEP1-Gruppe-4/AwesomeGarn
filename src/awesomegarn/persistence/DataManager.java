@@ -10,16 +10,14 @@ import java.util.List;
  * og beholdningen skal da stå uændret.
  */
 public interface DataManager {
+    // Følger CRUD:
 
-    /** Read: hele beholdningen i indtastningsrækkefølge. */
+    void addYarn(Yarn yarn);
+    //void updateYarn(Yarn original, Yarn updated);
+    void updateYarn(Yarn yarn);
+    void deleteYarn(int id);
+    Yarn getYarn(int id);
     List<Yarn> getAllYarns();
 
-    /** Create: tilføjer garnet til slutningen af beholdningen. */
-    void addYarn(Yarn yarn);
-
-    /** Update: erstatter original med updated på samme position. */
-    void updateYarn(Yarn original, Yarn updated);
-
-    /** Delete: fjerner garnet permanent (FK-08). */
-    void deleteYarn(Yarn yarn);
+    // TODO: check updateYarn(a,b) against other code. Follows class diagram but not learning path
 }

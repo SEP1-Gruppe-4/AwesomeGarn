@@ -160,7 +160,7 @@ public class YarnOverviewController implements Initializable {
     private void deleteYarn(Yarn yarn) {
         ViewManager.showConfirmDelete(yarn, () -> {
             try {
-                dataManager.deleteYarn(yarn);
+                dataManager.deleteYarn(yarn.getId());
                 refresh();
             } catch (DataStorageException e) {
                 ViewManager.showStorageError(e);
