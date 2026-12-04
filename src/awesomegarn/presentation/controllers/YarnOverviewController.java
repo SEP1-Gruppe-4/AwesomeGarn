@@ -1,6 +1,8 @@
 package awesomegarn.presentation.controllers;
 
+import awesomegarn.domain.Material;
 import awesomegarn.domain.Yarn;
+import awesomegarn.domain.YarnColor;
 import awesomegarn.persistence.DataManager;
 import awesomegarn.persistence.DataStorageException;
 import awesomegarn.presentation.core.NumberText;
@@ -10,20 +12,17 @@ import awesomegarn.presentation.core.YarnFilter;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.ResourceBundle;
+import java.util.*;
 
 /**
  * Controller til YarnOverview.fxml: filtre, søgning, sortering, tabel, SUM og tom-tilstande
@@ -33,8 +32,8 @@ import java.util.ResourceBundle;
 public class YarnOverviewController implements Initializable {
 
     // ----- filtre og søgning -----
-    @FXML private ComboBox<String> colorFilter;
-    @FXML private ComboBox<String> materialFilter;
+    @FXML private ComboBox<FilterChoice<YarnColor>> colorFilter;
+    @FXML private ComboBox<FilterChoice<Material>> materialFilter;
     @FXML private ComboBox<String> manufacturerFilter;
     @FXML private ComboBox<String> needleFilter;
     @FXML private Button resetFiltersButton;
@@ -42,8 +41,6 @@ public class YarnOverviewController implements Initializable {
     @FXML private TextField searchField;
 
     // ----- tabel -----
-    // Hver kolonne viser en tekst (String) for et Yarn.
-    // TODO: actionsColumn (rediger/slet) er endnu ikke koblet til controlleren.
     @FXML private TableView<Yarn> yarnTable;
     @FXML private TableColumn<Yarn, String> colorColumn;
     @FXML private TableColumn<Yarn, String> weightColumn;
@@ -54,6 +51,7 @@ public class YarnOverviewController implements Initializable {
     @FXML private TableColumn<Yarn, String> washingColumn;
     @FXML private TableColumn<Yarn, String> dyeLotColumn;
     @FXML private TableColumn<Yarn, String> fiberColumn;
+    @FXML private TableColumn<Yarn, Void> actionsColumn;
 
     // ----- tom-tilstande og bundlinje -----
     @FXML private VBox noYarnState;
@@ -66,6 +64,7 @@ public class YarnOverviewController implements Initializable {
     private YarnFilter filter;
     private SortOption sort;
     private List<Yarn> allYarns = new ArrayList<>();
+    private static final String ALL = "Alle";
 
     public YarnOverviewController(DataManager dataManager) {
         this.dataManager = dataManager;
@@ -75,8 +74,52 @@ public class YarnOverviewController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+        colorFilter.getItems().setAll(filterChoices(YarnColor.values()));
+        materialFilter.getItems().setAll(filterChoices(Material.values()));
         setupColumns();
+
+        // Listerners på filtre
+        colorFilter.setOnAction(e -> {
+            FilterChoice<YarnColor> choice = colorFilter.getValue();
+            filter.setColor(choice == null ? null : choice.value());
+            refreshTable();
+        });
+
+        materialFilter.setOnAction(e -> {
+            FilterChoice<Material> choice = materialFilter.getValue();
+            filter.setMaterial(choice == null ? null : choice.value());
+            refreshTable();
+        });
+
+        manufacturerFilter.setOnAction(e -> {
+            String choice = manufacturerFilter.getValue();
+            filter.setManufacturer(choice == null || choice.equals(ALL) ? null : choice);
+            refreshTable();
+        });
+
+        needleFilter.setOnAction(e -> {
+            String choice = needleFilter.getValue();
+            filter.setNeedleThickness(choice == null || choice.equals(ALL) ? null : Double.valueOf(choice));
+            refreshTable();
+        });
+
         refresh();
+    }
+
+    private static <T> List<FilterChoice<T>> filterChoices(T[] values) {
+        List<FilterChoice<T>> choices = new ArrayList<>();
+        choices.add(new FilterChoice<>("Alle", null));
+        for (T value : values) {
+            choices.add(new FilterChoice<>(value.toString(), value));
+        }
+        return choices;
+    }
+
+    private record FilterChoice<T>(String label, T value) {
+        @Override
+        public String toString() {
+            return label;
+        }
     }
 
     /** Fortæller hver kolonne, hvilken tekst den skal vise for et Yarn. */
@@ -111,11 +154,87 @@ public class YarnOverviewController implements Initializable {
 
         fiberColumn.setCellValueFactory(c ->
                 new SimpleStringProperty(orDash(c.getValue().getFiberComposition())));
+
+        // Rediger- og slet-knapper på hver række
+        Image editIcon = new Image(Objects.requireNonNull(getClass().getResource("/images/edit.png")).toExternalForm());
+        Image deleteIcon = new Image(Objects.requireNonNull(getClass().getResource("/images/delete.png")).toExternalForm());
+
+        actionsColumn.setCellFactory(column -> new TableCell<>() {
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+
+                if (empty) {
+                    setGraphic(null);
+                    return;
+                }
+
+                Yarn yarn = getTableRow().getItem();
+
+                Button editButton = new Button();
+                editButton.setGraphic(iconView(editIcon));
+                editButton.setOnAction(e -> editYarn(yarn));
+
+                Button deleteButton = new Button();
+                deleteButton.setGraphic(iconView(deleteIcon));
+                deleteButton.setOnAction(e -> deleteYarn(yarn));
+
+                HBox buttons = new HBox(6, editButton, deleteButton);
+                buttons.setAlignment(Pos.CENTER);
+
+                setGraphic(buttons);
+            }
+        });
     }
 
-    /** Valgfrie felter kan være null eller tomme; vis en bindestreg i så fald. */
-    private String orDash(String value) {
-        return (value == null || value.isBlank()) ? "–" : value;
+    /** Fylder producent-boksen med de producenter, der findes i beholdningen. */
+    private void updateManufacturerOptions() {
+        String selected = manufacturerFilter.getValue();
+
+        List<String> manufacturers = new ArrayList<>();
+        for (Yarn yarn : allYarns) {
+            String manufacturer = yarn.getManufacturer();
+            if (manufacturer != null && !manufacturer.isBlank()
+                    && !manufacturers.contains(manufacturer)) {
+                manufacturers.add(manufacturer);
+            }
+        }
+        Collections.sort(manufacturers);
+        manufacturers.add(0, ALL);
+
+        manufacturerFilter.getItems().setAll(manufacturers);
+        manufacturerFilter.setValue(manufacturers.contains(selected) ? selected : null);
+    }
+
+    /** Fylder pind-boksen med de pindetykkelser, der findes i beholdningen. */
+    private void updateNeedleOptions() {
+        String selected = needleFilter.getValue();
+
+        List<Double> needles = new ArrayList<>();
+        for (Yarn yarn : allYarns) {
+            Double needle = yarn.getRecommendedNeedleThickness();
+            if (needle != null && !needles.contains(needle)) {
+                needles.add(needle);
+            }
+        }
+        Collections.sort(needles);
+
+        List<String> options = new ArrayList<>();
+        options.add(ALL);
+        for (Double needle : needles) {
+            options.add(String.valueOf(needle));
+        }
+
+        needleFilter.getItems().setAll(options);
+        needleFilter.setValue(options.contains(selected) ? selected : null);
+    }
+
+    /** Giver en filterboks den grønne stil, når filteret er i brug. */
+    private void markActive(ComboBox<?> box, boolean active) {
+        box.getStyleClass().remove("filter-chip-active");
+        if (active) {
+            box.getStyleClass().add("filter-chip-active");
+        }
     }
 
     /** Kaldes, når oversigten vises, og når beholdningen er ændret. */
@@ -125,6 +244,8 @@ public class YarnOverviewController implements Initializable {
         } catch (DataStorageException e) {
             ViewManager.showStorageError(e);
         }
+        updateManufacturerOptions();
+        updateNeedleOptions();
         refreshTable();
     }
 
@@ -149,7 +270,15 @@ public class YarnOverviewController implements Initializable {
     /** Klik på en kolonneoverskrift. Labelens id er navnet på SortOption.SortField (fx "COLOR"). */
     @FXML
     private void onSortHeaderClicked(MouseEvent event) {
-        // TODO: find felt via ((Node) event.getSource()).getId(), skift mellem stigende/faldende, refreshTable()
+        String id = ((Node) event.getSource()).getId();
+        SortOption.SortField clicked = SortOption.SortField.valueOf(id);
+
+        boolean ascending = true;
+        if (sort.getField() == clicked) {
+            ascending = !sort.isAscending();
+        }
+        sort = new SortOption(clicked, ascending);
+        refreshTable();
     }
 
     private void editYarn(Yarn yarn) {
@@ -172,6 +301,12 @@ public class YarnOverviewController implements Initializable {
 
     /** Henter synlige garn (filter + sortering), skifter mellem tabel/tom-tilstande og opdaterer SUM og "Viser X af Y". */
     private void refreshTable() {
+        // Markerer aktive filtre med anden farve
+        markActive(colorFilter, filter.getColor() != null);
+        markActive(materialFilter, filter.getMaterial() != null);
+        markActive(manufacturerFilter, filter.getManufacturer() != null);
+        markActive(needleFilter, filter.getNeedleThickness() != null);
+
         List<Yarn> shown = new ArrayList<>();
         for (Yarn yarn : allYarns) {
             if (filter.matches(yarn)) {
@@ -208,5 +343,19 @@ public class YarnOverviewController implements Initializable {
     private void show(Node node, boolean visible) {
         node.setVisible(visible);
         node.setManaged(visible);
+    }
+
+    /** Valgfrie felter kan være null eller tomme; vis en bindestreg i så fald. */
+    private String orDash(String value) {
+        return (value == null || value.isBlank()) ? "–" : value;
+    }
+
+    /** Laver et lille ikon i en fast størrelse til en knap. */
+    private ImageView iconView(Image image) {
+        ImageView view = new ImageView(image);
+        view.setFitWidth(16);
+        view.setFitHeight(16);
+        view.setPreserveRatio(true);
+        return view;
     }
 }

@@ -105,10 +105,4 @@ public class ViewManager {
     public static void showStorageError(DataStorageException e) {
         showError("Fejl ved lagring", "Der opstod en fejl med datafilen.", List.of(e.getMessage()), "OK");
     }
-
-  public static void showValidationError(String errorTitle, String errorIntro,
-      List<String> messages)
-  {
-
-  }
 }
