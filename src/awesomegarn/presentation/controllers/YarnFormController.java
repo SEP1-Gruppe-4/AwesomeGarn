@@ -167,7 +167,7 @@ public class YarnFormController implements Initializable {
     java.util.List<String> messages = result.getErrors().stream()
         .map(ValidationResult.FieldError::getMessage)
         .collect(Collectors.toList());
-    ViewManager.showValidationError(errorTitle, errorIntro, messages);
+    ViewManager.showError(errorTitle, errorIntro, messages, "Ret oplysninger");
   }
 
   private void clearErrors() {
