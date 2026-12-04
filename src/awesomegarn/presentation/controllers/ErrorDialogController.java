@@ -15,15 +15,30 @@ public class ErrorDialogController {
     @FXML private VBox messagesBox;
     @FXML private Button okButton;
 
-    // TODO: private Runnable onClose;
+    private Runnable onClose;
 
     /** Sætter teksterne og fylder messagesBox med én Label pr. besked (CSS-klasse error-text). Ingen beskeder: skjul messagesBox. */
     public void setup(String title, String intro, List<String> messages, String buttonText, Runnable onClose) {
-        // TODO
+        this.onClose = onClose;
+
+        titleLabel.setText(title);
+        introLabel.setText(intro);
+        okButton.setText(buttonText);
+
+        messagesBox.getChildren().clear();
+        for (String message : messages) {
+            Label label = new Label(message);
+            label.getStyleClass().add("error-text");
+            messagesBox.getChildren().add(label);
+        }
+
+        boolean hasMessages = !messages.isEmpty();
+        messagesBox.setVisible(hasMessages);
+        messagesBox.setManaged(hasMessages);
     }
 
     @FXML
     private void onClose() {
-        // TODO: onClose.run()
+        onClose.run();
     }
 }
