@@ -229,6 +229,14 @@ public class YarnOverviewController implements Initializable {
         needleFilter.setValue(options.contains(selected) ? selected : null);
     }
 
+    /** Giver en filterboks den grønne stil, når filteret er i brug. */
+    private void markActive(ComboBox<?> box, boolean active) {
+        box.getStyleClass().remove("filter-chip-active");
+        if (active) {
+            box.getStyleClass().add("filter-chip-active");
+        }
+    }
+
     /** Kaldes, når oversigten vises, og når beholdningen er ændret. */
     public void refresh() {
         try {
@@ -293,6 +301,12 @@ public class YarnOverviewController implements Initializable {
 
     /** Henter synlige garn (filter + sortering), skifter mellem tabel/tom-tilstande og opdaterer SUM og "Viser X af Y". */
     private void refreshTable() {
+        // Markerer aktive filtre med anden farve
+        markActive(colorFilter, filter.getColor() != null);
+        markActive(materialFilter, filter.getMaterial() != null);
+        markActive(manufacturerFilter, filter.getManufacturer() != null);
+        markActive(needleFilter, filter.getNeedleThickness() != null);
+
         List<Yarn> shown = new ArrayList<>();
         for (Yarn yarn : allYarns) {
             if (filter.matches(yarn)) {
