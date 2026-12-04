@@ -12,6 +12,7 @@ import awesomegarn.presentation.core.YarnFilter;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
@@ -21,10 +22,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.ResourceBundle;
+import java.util.*;
 
 /**
  * Controller til YarnOverview.fxml: filtre, søgning, sortering, tabel, SUM og tom-tilstande
@@ -66,6 +64,7 @@ public class YarnOverviewController implements Initializable {
     private YarnFilter filter;
     private SortOption sort;
     private List<Yarn> allYarns = new ArrayList<>();
+    private static final String ALL = "Alle";
 
     public YarnOverviewController(DataManager dataManager) {
         this.dataManager = dataManager;
@@ -89,6 +88,18 @@ public class YarnOverviewController implements Initializable {
         materialFilter.setOnAction(e -> {
             FilterChoice<Material> choice = materialFilter.getValue();
             filter.setMaterial(choice == null ? null : choice.value());
+            refreshTable();
+        });
+
+        manufacturerFilter.setOnAction(e -> {
+            String choice = manufacturerFilter.getValue();
+            filter.setManufacturer(choice == null || choice.equals(ALL) ? null : choice);
+            refreshTable();
+        });
+
+        needleFilter.setOnAction(e -> {
+            String choice = needleFilter.getValue();
+            filter.setNeedleThickness(choice == null || choice.equals(ALL) ? null : Double.valueOf(choice));
             refreshTable();
         });
 
@@ -168,11 +179,55 @@ public class YarnOverviewController implements Initializable {
                 deleteButton.setGraphic(iconView(deleteIcon));
                 deleteButton.setOnAction(e -> deleteYarn(yarn));
 
-                setGraphic(new HBox(6, editButton, deleteButton));
+                HBox buttons = new HBox(6, editButton, deleteButton);
+                buttons.setAlignment(Pos.CENTER);
+
+                setGraphic(buttons);
             }
         });
     }
 
+    /** Fylder producent-boksen med de producenter, der findes i beholdningen. */
+    private void updateManufacturerOptions() {
+        String selected = manufacturerFilter.getValue();
+
+        List<String> manufacturers = new ArrayList<>();
+        for (Yarn yarn : allYarns) {
+            String manufacturer = yarn.getManufacturer();
+            if (manufacturer != null && !manufacturer.isBlank()
+                    && !manufacturers.contains(manufacturer)) {
+                manufacturers.add(manufacturer);
+            }
+        }
+        Collections.sort(manufacturers);
+        manufacturers.add(0, ALL);
+
+        manufacturerFilter.getItems().setAll(manufacturers);
+        manufacturerFilter.setValue(manufacturers.contains(selected) ? selected : null);
+    }
+
+    /** Fylder pind-boksen med de pindetykkelser, der findes i beholdningen. */
+    private void updateNeedleOptions() {
+        String selected = needleFilter.getValue();
+
+        List<Double> needles = new ArrayList<>();
+        for (Yarn yarn : allYarns) {
+            Double needle = yarn.getRecommendedNeedleThickness();
+            if (needle != null && !needles.contains(needle)) {
+                needles.add(needle);
+            }
+        }
+        Collections.sort(needles);
+
+        List<String> options = new ArrayList<>();
+        options.add(ALL);
+        for (Double needle : needles) {
+            options.add(String.valueOf(needle));
+        }
+
+        needleFilter.getItems().setAll(options);
+        needleFilter.setValue(options.contains(selected) ? selected : null);
+    }
 
     /** Kaldes, når oversigten vises, og når beholdningen er ændret. */
     public void refresh() {
@@ -181,6 +236,8 @@ public class YarnOverviewController implements Initializable {
         } catch (DataStorageException e) {
             ViewManager.showStorageError(e);
         }
+        updateManufacturerOptions();
+        updateNeedleOptions();
         refreshTable();
     }
 
