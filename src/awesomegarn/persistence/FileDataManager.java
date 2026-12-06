@@ -40,44 +40,28 @@ public class FileDataManager implements DataManager {
     @Override
     public void addYarn(Yarn yarn) {
         DataContainer data = loadData();
-        int maxId = 0;
-        for (Yarn y : data.getYarns())
-        {
-            if (y.getId() > maxId) {
-                maxId = y.getId();
-            }
-        }
-        yarn.setId(maxId + 1);
         data.addYarn(yarn);
         saveData(data);
     }
 
     @Override
     public void updateYarn(Yarn yarn) {
-        deleteYarn(yarn.getId());
         DataContainer data = loadData();
-        data.addYarn(yarn);
+        data.updateYarn(yarn);
         saveData(data);
     }
 
     @Override
     public void deleteYarn(int id) {
         DataContainer data = loadData();
-        data.getYarns().removeIf(y -> y.getId() == id);
+        data.deleteYarn(id);
         saveData(data);
     }
 
     @Override public Yarn getYarn(int id)
     {
         DataContainer data = loadData();
-        for (Yarn yarn : data.getYarns())
-        {
-            if (yarn.getId() == id)
-            {
-                return yarn;
-            }
-        }
-        return null;
+        return data.getYarn(id);
     }
 
     @Override

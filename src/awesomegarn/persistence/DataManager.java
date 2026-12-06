@@ -13,7 +13,6 @@ public interface DataManager {
     // Følger CRUD:
 
     void addYarn(Yarn yarn);
-    //void updateYarn(Yarn original, Yarn updated);
     void updateYarn(Yarn yarn);
     void deleteYarn(int id);
     Yarn getYarn(int id);
