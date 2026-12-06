@@ -2,39 +2,87 @@ package awesomegarn.presentation.controllers;
 
 import awesomegarn.domain.Yarn;
 import awesomegarn.persistence.DataManager;
+import awesomegarn.presentation.core.AcceptsObjectArgument;
 import awesomegarn.presentation.core.ValidationResult;
 import awesomegarn.presentation.core.YarnData;
+import awesomegarn.presentation.core.YarnValidator;
 import javafx.fxml.FXML;
 
-/**
- * Controller til EditYarn.fxml ("Rediger garn"). Vises som en side i samme vindue (FK-07, US-04).
- * Samme valideringsregler som ved registrering. Ingen bekræftelsesdialog ved gem (mockuppen har ingen).
- */
-public class EditYarnController {
-
+public class EditYarnController implements AcceptsObjectArgument
+{
     @FXML private YarnFormController formController;
 
-    // TODO: private DataManager dataManager; private Yarn original;
+    private final DataManager dataManager;
 
-    /** Oprettes af ControllerFactory. */
-    public EditYarnController(DataManager dataManager) {
-        // TODO: gem dataManager
+    private Yarn originalYarn;
+
+    public EditYarnController(DataManager dataManager)
+    {
+        this.dataManager = dataManager;
     }
 
-    /**
-     * Kaldes af ViewManager lige efter indlæsning, med det garn der skal redigeres (det kendes først nu,
-     * så det kan ikke gives i konstruktøren). Gemmer original og kalder formController.setup(...) med yarn som initial.
-     */
-    public void setYarn(Yarn yarn) {
-        // TODO
+    @Override
+    public void setArgument(Object argument)
+    {
+        if (argument instanceof Yarn yarn)
+        {
+            setYarn(yarn);
+        }
+        else
+        {
+            throw new IllegalArgumentException("Expected a Yarn object");
+        }
     }
 
-    /**
-     * Validerer. Er input gyldigt: opret nyt Yarn og kald dataManager.updateYarn(original, nyt) (bevarer positionen).
-     * DataStorageException kastes videre (formularen viser den). Ugyldigt input ændrer ingenting.
-     */
-    private ValidationResult updateYarn(YarnData data) {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+    private void setYarn(Yarn yarn)
+    {
+        this.originalYarn = yarn;
+
+        formController.setup(
+            "Rediger garn",
+            "Rediger oplysninger om garnet.",
+            "Gem ændringer",
+            "Efter redigering vises ændringerne i oversigten.",
+            "Garnet kunne ikke opdateres",
+            "Ret de markerede felter og prøv igen.",
+            yarn,
+            this::updateYarn
+        );
+    }
+
+    private ValidationResult updateYarn(YarnData data)
+    {
+        YarnValidator validator = new YarnValidator();
+        ValidationResult result = validator.validate(data);
+
+        if (!result.isValid())
+        {
+            return result;
+        }
+
+        Yarn updatedYarn = new Yarn(
+            originalYarn.getColor(),
+            originalYarn.getMaterial(),
+            YarnValidator.parseNumber(data.weight()),
+            YarnValidator.parseSkeins(data.skeins()),
+            optionalText(data.fiberComposition()),
+            optionalText(data.manufacturer()),
+            optionalText(data.dyeLotNumber()),
+            YarnValidator.parseNumber(data.needleThickness()),
+            data.washingInstruction()
+        );
+
+        updatedYarn.setId(originalYarn.getId());
+
+        dataManager.updateYarn(updatedYarn);
+
+        return result;
+    }
+
+    private String optionalText(String text)
+    {
+        return text == null || text.isBlank()
+            ? null
+            : text.trim();
     }
 }

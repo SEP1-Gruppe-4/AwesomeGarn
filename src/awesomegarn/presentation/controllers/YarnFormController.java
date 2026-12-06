@@ -98,6 +98,9 @@ public class YarnFormController implements Initializable {
     noteLabel.setText(note);
     clearErrors();
     if (initial != null) fill(initial);
+
+    colorBox.setDisable(initial != null);
+    materialBox.setDisable(initial != null);
   }
 
   @FXML
