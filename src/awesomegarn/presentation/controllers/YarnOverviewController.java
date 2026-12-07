@@ -9,6 +9,7 @@ import awesomegarn.presentation.core.NumberText;
 import awesomegarn.presentation.core.SortOption;
 import awesomegarn.presentation.core.ViewManager;
 import awesomegarn.presentation.core.YarnFilter;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -42,7 +43,7 @@ public class YarnOverviewController implements Initializable {
 
     // ----- tabel -----
     @FXML private TableView<Yarn> yarnTable;
-    @FXML private TableColumn<Yarn, String> colorColumn;
+    @FXML private TableColumn<Yarn, Yarn> colorColumn;
     @FXML private TableColumn<Yarn, String> weightColumn;
     @FXML private TableColumn<Yarn, String> skeinsColumn;
     @FXML private TableColumn<Yarn, String> materialColumn;
@@ -124,8 +125,25 @@ public class YarnOverviewController implements Initializable {
 
     /** Fortæller hver kolonne, hvilken tekst den skal vise for et Yarn. */
     private void setupColumns() {
-        colorColumn.setCellValueFactory(c ->
-                new SimpleStringProperty(String.valueOf(c.getValue().getColor())));
+        colorColumn.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue()));
+        colorColumn.setCellFactory(_ -> new TableCell<>() {
+            @Override
+            protected void updateItem(Yarn yarn, boolean empty) {
+                super.updateItem(yarn, empty);
+
+                if (empty || yarn == null) {
+                    setText(null);
+                    setGraphic(null);
+                    return;
+                }
+
+                String url = Objects.requireNonNull(getClass().getResource(
+                        "/images/" + yarn.getColor().getIconName() + ".png")).toExternalForm();
+                setText(yarn.getColor().toString());
+                setGraphic(new ImageView(new Image(url, 22, 22, true, true)));
+                setGraphicTextGap(8);
+            }
+        });
 
         weightColumn.setCellValueFactory(c ->
                 new SimpleStringProperty(NumberText.grouped(c.getValue().getWeight()) + " g"));
