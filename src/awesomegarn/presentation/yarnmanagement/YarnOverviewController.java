@@ -63,12 +63,14 @@ public class YarnOverviewController implements Initializable {
     private List<Yarn> allYarns = new ArrayList<>();
     private static final String ALL = "Alle";
 
+    /** Opretter oversigtscontrolleren med dataadgang, filtre og sortering uden aktivt felt. */
     public YarnOverviewController(DataManager dataManager) {
         this.dataManager = dataManager;
         this.filter = new YarnFilter();
         this.sort = SortOption.NONE;
     }
 
+    /** Konfigurerer tabel og filtre, registrerer brugerhandlinger og indlæser beholdningen. */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         colorFilter.getItems().setAll(filterChoices(YarnColor.values()));
@@ -108,6 +110,7 @@ public class YarnOverviewController implements Initializable {
         refresh();
     }
 
+    /** Opretter valgmuligheder med en indledende mulighed for alle værdier. */
     private static <T> List<FilterChoice<T>> filterChoices(T[] values) {
         List<FilterChoice<T>> choices = new ArrayList<>();
         choices.add(new FilterChoice<>("Alle", null));
@@ -117,7 +120,10 @@ public class YarnOverviewController implements Initializable {
         return choices;
     }
 
+    /** Samler den viste etiket og den filtreringsværdi, som valget repræsenterer. */
     private record FilterChoice<T>(String label, T value) {
+
+        /** Returnerer etiketten, så valget vises korrekt i en ComboBox. */
         @Override
         public String toString() {
             return label;
@@ -272,16 +278,19 @@ public class YarnOverviewController implements Initializable {
 
     // ---------- handlere fra FXML ----------
 
+    /** Åbner en tom formular til registrering af garn. */
     @FXML
     private void onAddYarn() {
         ViewManager.showYarnForm(null);
     }
 
+    /** Åbner formularen med det valgte garns oplysninger til redigering. */
     private void editYarn(Yarn yarn) {
         ViewManager.showYarnForm(yarn);
     }
 
     /** "Nulstil filtre": rydder de fire filtre, men IKKE søgefeltet. */
+    /** Rydder de fire filtre og opdaterer tabellen uden at ændre søgeteksten. */
     @FXML
     private void onResetFilters() {
         colorFilter.setValue(null);
@@ -294,6 +303,7 @@ public class YarnOverviewController implements Initializable {
 
 
     /** Klik på en kolonneoverskrift. Labelens id er navnet på SortOption.SortField (fx "COLOR"). */
+    /** Skifter sorteringsretning ved gentagne klik på samme kolonneoverskrift. */
     @FXML
     private void onSortHeaderClicked(MouseEvent event) {
         String id = ((Node) event.getSource()).getId();
@@ -308,6 +318,7 @@ public class YarnOverviewController implements Initializable {
     }
 
     /** Åbner bekræftelsesdialogen. Ved bekræftelse: dataManager.deleteYarn(yarn) */
+    /** Åbner bekræftelsesdialogen og sletter først garnet, når sletningen bekræftes. */
     private void deleteYarn(Yarn yarn) {
         ViewManager.showConfirmDelete(yarn, () -> {
             try {
@@ -369,6 +380,7 @@ public class YarnOverviewController implements Initializable {
         }
     }
 
+    /** Viser eller skjuler en node både visuelt og i layoutberegningen. */
     private void show(Node node, boolean visible) {
         node.setVisible(visible);
         node.setManaged(visible);

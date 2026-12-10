@@ -8,6 +8,12 @@ package awesomegarn.persistence;
 public class DataStorageException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
+    /**
+     * Opretter en undtagelse med en beskrivelse og den oprindelige årsag.
+     *
+     * @param message beskrivelse af lagringsfejlen
+     * @param cause den oprindelige undtagelse, der udløste fejlen
+     */
     public DataStorageException(String message, Throwable cause) {
         super(message, cause);
     }

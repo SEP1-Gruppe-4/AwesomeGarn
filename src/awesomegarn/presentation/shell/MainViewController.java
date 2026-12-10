@@ -6,12 +6,14 @@ import javafx.scene.Node;
 import javafx.scene.control.Tab;
 import javafx.scene.layout.StackPane;
 
+/** Controller for hovedvinduets faner og dets lag til dialogoverlays. */
 public class MainViewController
 {
     @FXML private Tab overviewTab;
     @FXML private Tab statisticsTab;
     @FXML private StackPane overlayLayer;
 
+    /** Opdaterer statistikfanen, hver gang brugeren vælger den. */
     @FXML
     private void initialize()
     {
@@ -23,6 +25,7 @@ public class MainViewController
         });
     }
 
+    /** Sætter indholdet på den fane, der svarer til visningens navn. */
     public void setContent(Node content, String viewName) {
         switch (viewName)
         {
@@ -33,12 +36,14 @@ public class MainViewController
         }
     }
 
+    /** Lægger en dialog oven på hovedindholdet og gør overlaylaget synligt. */
     public void showOverlay(Node dialog) {
         overlayLayer.getChildren().add(dialog);
         overlayLayer.setManaged(true);
         overlayLayer.setVisible(true);
     }
 
+    /** Fjerner det øverste overlay og skjuler laget, når der ikke er flere overlays. */
     public void closeOverlay() {
         if (!overlayLayer.getChildren().isEmpty())
         {

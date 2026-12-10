@@ -13,15 +13,18 @@ import java.util.Locale;
  */
 public class SortOption {
 
+    /** De kolonner, som garnoversigten kan sorteres efter. */
     public enum SortField {
         COLOR, WEIGHT, SKEINS, MATERIAL, MANUFACTURER, NEEDLE, WASHING, DYE_LOT, FIBER
     }
 
+    /** Repræsenterer ingen aktiv sortering. */
     public static final SortOption NONE = new SortOption(null, true);
 
     private final SortField field;
     private final boolean ascending;
 
+    /** Opretter en sorteringsindstilling; retningen ignoreres, når feltet er null. */
     public SortOption(SortField field, boolean ascending) {
         this.field = field;
         this.ascending = field == null ? true : ascending;
@@ -35,6 +38,7 @@ public class SortOption {
      * Comparator for det valgte felt. Tekst sorteres alfabetisk (dansk, Collator), tal efter talværdi.
      * Tomme (null) værdier havner altid til sidst, uanset retning.
      */
+    /** Bygger en comparator, der sorterer efter det valgte felt og holder tomme værdier sidst. */
     public Comparator<Yarn> comparator() {
         if (field == null) {
             return (first, second) -> 0;
@@ -66,6 +70,7 @@ public class SortOption {
         };
     }
 
+    /** Afgør, om garnet mangler en værdi for det valgte sorteringsfelt. */
     private boolean isNullSortValue(Yarn yarn) {
         return switch (field) {
             case COLOR -> yarn.getColor() == null;

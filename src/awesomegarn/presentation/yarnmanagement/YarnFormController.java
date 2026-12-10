@@ -67,9 +67,13 @@ public abstract class YarnFormController implements Initializable {
     washingBox.setCellFactory(combo -> washingCell());
   }
 
+  /** Gemmer garnet; den konkrete handling bestemmes af tilføjelses- eller redigeringscontrolleren. */
   protected abstract void save(Yarn yarn);
 
-  /** Kaldes af Add/Edit-controlleren. Initial er null ved "Tilføj". */
+  /**
+   * Kaldes af Add/Edit-controlleren. Initial er null ved "Tilføj".
+   * Sætter formularens tekster og eventuelle startværdier for tilføjelse eller redigering.
+   */
   protected void setup(String title, String subtitle, String submitText, String note, Yarn initial) {
     titleLabel.setText(title);
     subtitleLabel.setText(subtitle);
@@ -82,11 +86,13 @@ public abstract class YarnFormController implements Initializable {
     materialBox.setDisable(initial != null);
   }
 
+  /** Lukker formularoverlayet uden at gemme. */
   @FXML
   private void onCancel() {
     ViewManager.closeOverlay();
   }
 
+  /** Validerer og gemmer formularens værdier, og håndterer forventede validerings- og lagringsfejl. */
   @FXML
   private void onSubmit() {
     clearInvalidFields();
@@ -115,6 +121,7 @@ public abstract class YarnFormController implements Initializable {
     }
   }
 
+  /** Validerer felterne og bygger et garnobjekt; ugyldige obligatoriske værdier afvises. */
   private Yarn createYarn()
   {
     if (colorBox.getValue() == null) {
@@ -162,11 +169,13 @@ public abstract class YarnFormController implements Initializable {
     );
   }
 
+  /** Normaliserer valgfri tekst ved at gøre blanke værdier til null og trimme øvrige værdier. */
   private String optionalText(String text) {
     return text == null || text.isBlank() ? null : text.trim();
   }
 
 
+  /** Fjerner markeringer fra felter, der kan være markeret som ugyldige ved et tidligere forsøg. */
   private void clearInvalidFields()
   {
     colorBox.getStyleClass().remove("invalid-field");
@@ -177,6 +186,7 @@ public abstract class YarnFormController implements Initializable {
     fiberField.getStyleClass().remove("invalid-field");
   }
 
+  /** Viser en fælles fejldialog for en valideringsfejl. */
   private void showValidationError(String message)
   {
     ViewManager.showError(
@@ -187,6 +197,7 @@ public abstract class YarnFormController implements Initializable {
     );
   }
 
+  /** Markerer det formularfelt, der svarer til valideringsfejlen. */
   private void markInvalidField(YarnValidationException.Field field)
   {
     switch (field) {
@@ -204,6 +215,7 @@ public abstract class YarnFormController implements Initializable {
     }
   }
 
+  /** Kopierer et eksisterende garns værdier ind i formularens felter. */
   private void fill(Yarn yarn) {
     colorBox.setValue(yarn.getColor());
     materialBox.setValue(yarn.getMaterial());
@@ -217,6 +229,7 @@ public abstract class YarnFormController implements Initializable {
     washingBox.setValue(yarn.getWashingInstruction());
   }
 
+  /** Opretter en celle, der viser farvens navn sammen med dens ikon. */
   private ListCell<YarnColor> colorCell() {
     return new ListCell<>() {
       @Override
@@ -238,6 +251,7 @@ public abstract class YarnFormController implements Initializable {
     };
   }
 
+  /** Opretter en celle, der viser vaskeanvisningens navn sammen med dens ikon. */
   private ListCell<WashingInstruction> washingCell() {
     return new ListCell<>() {
       @Override

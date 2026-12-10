@@ -5,6 +5,10 @@ import awesomegarn.domain.Yarn;
 
 import java.util.*;
 
+/**
+ * Samlet statistik for en garnbeholdning, herunder totaler og fordeling på materialer.
+ * Materialestatistikken er sorteret efter flest garntyper først.
+ */
 public class InventoryStatistics
 {
   private final int totalYarnTypes;
@@ -23,18 +27,30 @@ public class InventoryStatistics
   public int getTotalSkeins() { return totalSkeins; }
   public double getTotalWeight() { return totalWeight; }
 
-  /** Sorteret med flest garntyper først. */
+  /**
+   * Henter den beregnede statistik for hvert materiale.
+   *
+   * @return statistik pr. materiale, sorteret med flest garntyper først
+   */
   public List<PerMaterialStatistics> getMaterialStats() { return materialStats; }
 
-  /** Materialet med flest garntyper, eller null hvis beholdningen er tom. */
+  /**
+   * Henter materialet, der forekommer i flest garntyper.
+   *
+   * @return materialet med flest garntyper, eller {@code null}, hvis beholdningen er tom
+   */
   public PerMaterialStatistics getMostCommon() {
     return materialStats.isEmpty() ? null : materialStats.get(0);
   }
 
   /**
-   * Antal garntyper (= antal Yarn-poster), samlet antal nøgler, samlet vægt og pr. materiale:
-   * antal typer, antal nøgler og procent af typer. Kun materialer med mindst én type tages med,
-   * sorteret med flest typer først. Procenterne skal udregnes, ikke hardcodes.
+   * Beregner beholdningens totaler og en statistik pr. materiale. Null-liste behandles som tom,
+   * og null-elementer ignoreres. Materialer uden garnposter udelades, og procenterne beregnes ud
+   * fra det samlede antal garnposter. Resultaterne sorteres efter garntyper i faldende rækkefølge
+   * og derefter efter materialets betegnelse.
+   *
+   * @param yarns garnposter, der skal indgå i beregningen
+   * @return beregnet statistik for beholdningen
    */
   public static InventoryStatistics calculate(List<Yarn> yarns) {
     List<Yarn> data = yarns == null ? List.of() : yarns;

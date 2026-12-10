@@ -10,8 +10,10 @@ import awesomegarn.presentation.yarnmanagement.YarnOverviewController;
 import awesomegarn.presentation.statistics.StatisticsController;
 import javafx.util.Callback;
 
+/** Opretter FXML-controllere og forsyner dataafhængige controllere med en {@link DataManager}. */
 public class ControllerFactory implements Callback<Class<?>, Object> {
 
+    /** Opretter en understøttet controller ud fra dens type. */
     @Override
     public Object call(Class<?> controllerType)
     {
@@ -25,6 +27,7 @@ public class ControllerFactory implements Callback<Class<?>, Object> {
         throw new RuntimeException("Controller of type '" + controllerType.getSimpleName() + "' is not supported!");
     }
 
+    /** Opretter dataadgangslaget, som benyttes af controllerne. */
     private DataManager getDataManager()
     {
         return new FileDataManager();

@@ -6,9 +6,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Én registreret garnpost. Tænkt som UFORANDERLIG: en redigering opretter et nyt Yarn,
- * som erstatter det gamle via DataManager.updateYarn (ingen setters).
- * Implementerer Serializable, så beholdningen kan gemmes i en .bin-fil.
+ * Én registreret garnpost. Garnets oplysninger er uforanderlige efter oprettelsen; en redigering
+ * opretter derfor et nyt {@code Yarn}, som erstatter det gamle via {@code DataManager.updateYarn}.
+ * ID tildeles særskilt én gang. Implementerer {@link Serializable}, så beholdningen kan gemmes
+ * i en .bin-fil.
  */
 public class Yarn implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -28,6 +29,21 @@ public class Yarn implements Serializable {
     private final Double recommendedNeedleThickness;
     private final WashingInstruction washingInstruction;
 
+    /**
+     * Opretter en garnpost og validerer dens obligatoriske og valgfrie oplysninger.
+     *
+     * @param color garnets farve
+     * @param material garnets primære materiale
+     * @param weight garnets samlede vægt i gram
+     * @param numberOfSkeins antal nøgler
+     * @param fiberComposition fibersammensætning, eller {@code null}, hvis den ikke er angivet
+     * @param manufacturer producent, eller {@code null}, hvis den ikke er angivet
+     * @param dyeLotNumber farvepartiets nummer, eller {@code null}, hvis det ikke er angivet
+     * @param recommendedNeedleThickness anbefalet pindetykkelse, eller {@code null}, hvis den ikke er angivet
+     * @param washingInstruction vaskeanvisning, eller {@code null}, hvis den ikke er angivet
+     * @throws NullPointerException hvis farve eller primært materiale mangler
+     * @throws YarnValidationException hvis vægt, nøgleantal, fibersammensætning eller pindetykkelse er ugyldig
+     */
     public Yarn(YarnColor color,
         Material material,
         double weight,
@@ -67,6 +83,13 @@ public class Yarn implements Serializable {
 
     public int getId() {return id; }
 
+    /**
+     * Tildeler garnets ID én gang.
+     *
+     * @param id et positivt, unikt ID
+     * @throws IllegalStateException hvis garnet allerede har fået et ID
+     * @throws IllegalArgumentException hvis ID'et ikke er større end nul
+     */
     public void setId(int id) {
         if (this.id != 0) {
             throw new IllegalStateException("Garnet har allerede et ID.");
@@ -79,6 +102,7 @@ public class Yarn implements Serializable {
         this.id = id;
     }
 
+    /** Sikrer, at garnets vægt er større end nul. */
     private static void validateWeight(double weight) {
         if (weight <= 0)
         {
@@ -88,6 +112,7 @@ public class Yarn implements Serializable {
         }
     }
 
+    /** Sikrer, at garnet indeholder mindst én nøgle. */
     private static void validateNumberOfSkeins(int numberOfSkeins)
     {
         if (numberOfSkeins < 1) {
@@ -97,6 +122,7 @@ public class Yarn implements Serializable {
         }
     }
 
+    /** Sikrer, at en angivet pindetykkelse er større end nul. */
     private static void validateNeedleThickness(Double needleThickness)
     {
         if (needleThickness != null && needleThickness <= 0) {
@@ -106,6 +132,10 @@ public class Yarn implements Serializable {
         }
     }
 
+    /**
+     * Validerer kommaseparerede fiberdele med hele procenter, som hver er over nul,
+     * og hvis samlede procentandel ikke overstiger 100.
+     */
     private static void validateFiberComposition(String composition) {
         if (composition == null || composition.isBlank()) return;
 

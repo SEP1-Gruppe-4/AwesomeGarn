@@ -37,11 +37,13 @@ public class ConfirmDeleteDialogController {
         yarnIcon.setImage(new Image(getClass().getResource(iconPath).toExternalForm()));
     }
 
+    /** Lukker dialogen via bekræftelseshandlingen, som blev givet til {@link #setup}. */
     @FXML
     private void onConfirm() {
         onConfirm.run();
     }
 
+    /** Afslutter dialogen via annulleringshandlingen, som blev givet til {@link #setup}. */
     @FXML
     private void onCancel() {
         onCancel.run();

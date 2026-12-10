@@ -6,11 +6,15 @@ import awesomegarn.persistence.DataManager;
 import java.net.URL;
 import java.util.ResourceBundle;
 
+/** Konfigurerer formularen til registrering af nyt garn og gemmer det som en ny post. */
 public class AddYarnController extends YarnFormController {
+
+    /** Opretter tilføjelsescontrolleren med den dataadgang, der skal gemme garnet. */
     public AddYarnController(DataManager dataManager) {
         super(dataManager);
     }
 
+    /** Klargør fælles formularfelter og tekster til registrering af nyt garn. */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         super.initialize(url, resourceBundle);
@@ -24,6 +28,7 @@ public class AddYarnController extends YarnFormController {
         );
     }
 
+    /** Tilføjer det validerede garn til beholdningen. */
     @Override
     protected void save(Yarn yarn)
     {

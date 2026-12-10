@@ -8,6 +8,7 @@ import java.util.Locale;
 public final class NumberFormatter
 {
 
+    /** Forhindrer oprettelse af hjælpeklassens instanser. */
     private NumberFormatter() { }
 
     /** Fx 4,5 eller 100 (højst to decimaler, ingen tusindtalsseparator). Bruges i formularer og søgning. */

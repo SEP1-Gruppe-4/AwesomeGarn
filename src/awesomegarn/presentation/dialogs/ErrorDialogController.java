@@ -38,6 +38,7 @@ public class ErrorDialogController {
         messagesBox.setManaged(hasMessages);
     }
 
+    /** Lukker fejldialogen ved at afvikle den handling, som blev givet til {@link #setup}. */
     @FXML
     private void onClose() {
         onClose.run();

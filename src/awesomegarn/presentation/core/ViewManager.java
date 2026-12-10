@@ -17,11 +17,13 @@ import javafx.stage.Stage;
 import java.io.IOException;
 import java.util.List;
 
+/** Indlæser visninger og dialoger fra FXML og koordinerer deres visning i hovedvinduet. */
 public class ViewManager {
     private static MainViewController mainViewController;
     private static StatisticsController statisticsController;
     private final static String fxmlDirectoryPath = "/fxml/";
 
+    /** Indlæser hovedvinduet, forbereder standardfanerne og viser scenen i hovedvinduet. */
     public static void init(Stage primaryStage, String initialView) throws IOException {
         FXMLLoader loader = new FXMLLoader(
                 ViewManager.class.getResource(fxmlDirectoryPath + initialView + ".fxml")
@@ -40,6 +42,7 @@ public class ViewManager {
         primaryStage.show();
     }
 
+    /** Indlæser og viser en af programmets understøttede faner. */
     public static void showView(String viewName) {
         FXMLLoader loader = new FXMLLoader();
         loader.setLocation(ViewManager.class.getResource(fxmlDirectoryPath + viewName + ".fxml"));
@@ -64,6 +67,7 @@ public class ViewManager {
         }
     }
 
+    /** Opdaterer statistikvisningen, hvis den allerede er blevet indlæst. */
     public static void refreshStatistics()
     {
         if (statisticsController != null)
@@ -72,6 +76,7 @@ public class ViewManager {
         }
     }
 
+    /** Åbner formularen til nyt garn, eller redigeringsformularen hvis et garn er angivet. */
     public static void showYarnForm(Yarn yarn) {
         FXMLLoader loader = new FXMLLoader();
         loader.setLocation(ViewManager.class.getResource(fxmlDirectoryPath + "YarnForm.fxml"));
@@ -106,6 +111,7 @@ public class ViewManager {
         }
     }
 
+    /** Viser en bekræftelsesdialog, som udfører handlingen efter brugerens bekræftelse. */
     public static void showConfirmDelete(Yarn yarn, Runnable onConfirm) {
         try {
             FXMLLoader loader = new FXMLLoader(
@@ -126,6 +132,7 @@ public class ViewManager {
         }
     }
 
+    /** Viser en dialog med titel, introduktion, eventuelle beskeder og knaptekst. */
     public static void showError(String title, String intro, List<String> messages, String buttonText) {
         try {
             FXMLLoader loader = new FXMLLoader(
@@ -141,10 +148,12 @@ public class ViewManager {
         }
     }
 
+    /** Viser en fejlmeddelelse med årsagen fra en lagringsfejl. */
     public static void showStorageError(DataStorageException e) {
         showError("Fejl ved lagring", "Der opstod en fejl med datafilen.", List.of(e.getMessage()), "OK");
     }
 
+    /** Lukker det øverste overlay i hovedvinduet. */
     public static void closeOverlay()
     {
         mainViewController.closeOverlay();

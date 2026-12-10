@@ -1,6 +1,8 @@
 package awesomegarn.domain;
 
-/** Vaskeanvisninger svarende til ikonerne i mockuppen. */
+/**
+ * Vaskeanvisninger, der kan knyttes til et garn, med dansk visningstekst og ikonnavn.
+ */
 public enum WashingInstruction {
     HAND_WASH("Håndvask", "wash_hand"),
     WASH_20("20 °C", "wash_20"),
@@ -21,6 +23,7 @@ public enum WashingInstruction {
     public String getLabel() { return label; }
     public String getIconName() { return iconName; }
 
+    /** @return vaskeanvisningens visningstekst */
     @Override
     public String toString() { return label; }
 }

@@ -13,6 +13,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 
+/** Viser samlet beholdningsstatistik fordelt på materialer. */
 public class StatisticsController
 {
     @FXML private Label totalSkeinsLabel;
@@ -26,11 +27,13 @@ public class StatisticsController
 
     private final DataManager dataManager;
 
+    /** Opretter controlleren med den dataadgang, der bruges til at hente beholdningen. */
     public StatisticsController(DataManager dataManager)
     {
         this.dataManager = dataManager;
     }
 
+    /** Beregner statistik på ny og opdaterer alle tal, diagrammer og tom-tilstande. */
     public void refresh()
     {
         InventoryStatistics statistics;
@@ -52,6 +55,7 @@ public class StatisticsController
         updateMaterialGrid(statistics);
     }
 
+    /** Viser samlet antal nøgler og vægt fra den beregnede statistik. */
     private void updateTotals(InventoryStatistics statistics)
     {
         totalSkeinsLabel.setText(
@@ -61,6 +65,7 @@ public class StatisticsController
             NumberFormatter.grouped(statistics.getTotalWeight()) + " g");
     }
 
+    /** Skifter mellem materialepanelet og tom-tilstanden afhængigt af beholdningen. */
     private void updateEmptyState(boolean empty)
     {
         fiberPanel.setVisible(!empty);
@@ -70,6 +75,7 @@ public class StatisticsController
         emptyState.setManaged(empty);
     }
 
+    /** Opdaterer cirkeldiagrammet og fremhæver det mest udbredte materiale. */
     private void updatePieChart(InventoryStatistics statistics)
     {
         fiberChart.getData().clear();
@@ -114,6 +120,7 @@ public class StatisticsController
         }
     }
 
+    /** Genopbygger materialetabellens datarækker uden at fjerne dens overskrift. */
     private void updateMaterialGrid(InventoryStatistics statistics)
     {
         // Fjern tidligere rækker, men behold overskriften.
