@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.geometry.Insets?>
+
+
+<!-- Applikationens faste ramme med logo og faner.
+     overlayLayer bruges til formularer og dialoger. -->
+<StackPane styleClass="app-root" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="awesomegarn.presentation.shell.MainViewController">
+    <stylesheets>
+        <URL value="@../css/style.css" />
+    </stylesheets>
+   <BorderPane>
+      <top>
+          <ImageView fitWidth="200" preserveRatio="true"
+                     BorderPane.alignment="CENTER">
+              <BorderPane.margin>
+                  <Insets top="6" bottom="6"/>
+              </BorderPane.margin>
+              <Image url="@../icons/logo.png"/>
+          </ImageView>
+      </top>
+      <center>
+          <TabPane styleClass="main-navigation" tabClosingPolicy="UNAVAILABLE">
+              <Tab fx:id="overviewTab" text="Se overblik"/>
+              <Tab fx:id="statisticsTab" text="Se statistik"/>
+          </TabPane>
+      </center>
+   </BorderPane>
+
+    <StackPane fx:id="overlayLayer" styleClass="overlay-layer" visible="false" managed="false" />
+</StackPane>

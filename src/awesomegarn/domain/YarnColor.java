@@ -1,5 +1,8 @@
 package awesomegarn.domain;
 
+/**
+ * De farver, der kan vælges til et garn, med en dansk betegnelse og et tilhørende ikonnavn.
+ */
 public enum YarnColor {
     RED("Rød", "yarn_red"),
     YELLOW("Gul", "yarn_yellow"),
@@ -19,6 +22,7 @@ public enum YarnColor {
     public String getLabel() { return label; }
     public String getIconName() { return iconName; }
 
+    /** @return farvens danske betegnelse */
     @Override
     public String toString() { return label; }
 }

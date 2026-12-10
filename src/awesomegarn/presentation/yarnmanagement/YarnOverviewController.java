@@ -1,14 +1,12 @@
-package awesomegarn.presentation.controllers;
+package awesomegarn.presentation.yarnmanagement;
 
 import awesomegarn.domain.Material;
 import awesomegarn.domain.Yarn;
 import awesomegarn.domain.YarnColor;
 import awesomegarn.persistence.DataManager;
 import awesomegarn.persistence.DataStorageException;
-import awesomegarn.presentation.core.NumberText;
-import awesomegarn.presentation.core.SortOption;
+import awesomegarn.presentation.core.NumberFormatter;
 import awesomegarn.presentation.core.ViewManager;
-import awesomegarn.presentation.core.YarnFilter;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
@@ -37,8 +35,6 @@ public class YarnOverviewController implements Initializable {
     @FXML private ComboBox<FilterChoice<Material>> materialFilter;
     @FXML private ComboBox<String> manufacturerFilter;
     @FXML private ComboBox<String> needleFilter;
-    @FXML private Button resetFiltersButton;
-    @FXML private Button addYarnButton;
     @FXML private TextField searchField;
 
     // ----- tabel -----
@@ -62,17 +58,19 @@ public class YarnOverviewController implements Initializable {
     @FXML private Label shownCountLabel;
 
     private final DataManager dataManager;
-    private YarnFilter filter;
+    private final YarnFilter filter;
     private SortOption sort;
     private List<Yarn> allYarns = new ArrayList<>();
     private static final String ALL = "Alle";
 
+    /** Opretter oversigtscontrolleren med dataadgang, filtre og sortering uden aktivt felt. */
     public YarnOverviewController(DataManager dataManager) {
         this.dataManager = dataManager;
         this.filter = new YarnFilter();
         this.sort = SortOption.NONE;
     }
 
+    /** Konfigurerer tabel og filtre, registrerer brugerhandlinger og indlæser beholdningen. */
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         colorFilter.getItems().setAll(filterChoices(YarnColor.values()));
@@ -104,9 +102,15 @@ public class YarnOverviewController implements Initializable {
             refreshTable();
         });
 
+        searchField.textProperty().addListener((observable, oldValue, newValue) -> {
+            filter.setSearchText(newValue);
+            refreshTable();
+        });
+
         refresh();
     }
 
+    /** Opretter valgmuligheder med en indledende mulighed for alle værdier. */
     private static <T> List<FilterChoice<T>> filterChoices(T[] values) {
         List<FilterChoice<T>> choices = new ArrayList<>();
         choices.add(new FilterChoice<>("Alle", null));
@@ -116,7 +120,10 @@ public class YarnOverviewController implements Initializable {
         return choices;
     }
 
+    /** Samler den viste etiket og den filtreringsværdi, som valget repræsenterer. */
     private record FilterChoice<T>(String label, T value) {
+
+        /** Returnerer etiketten, så valget vises korrekt i en ComboBox. */
         @Override
         public String toString() {
             return label;
@@ -138,7 +145,7 @@ public class YarnOverviewController implements Initializable {
                 }
 
                 String url = Objects.requireNonNull(getClass().getResource(
-                        "/images/" + yarn.getColor().getIconName() + ".png")).toExternalForm();
+                        "/icons/" + yarn.getColor().getIconName() + ".png")).toExternalForm();
                 setText(yarn.getColor().toString());
                 setGraphic(new ImageView(new Image(url, 22, 22, true, true)));
                 setGraphicTextGap(8);
@@ -146,7 +153,8 @@ public class YarnOverviewController implements Initializable {
         });
 
         weightColumn.setCellValueFactory(c ->
-                new SimpleStringProperty(NumberText.grouped(c.getValue().getWeight()) + " g"));
+                new SimpleStringProperty(
+                    NumberFormatter.grouped(c.getValue().getWeight()) + " g"));
 
         skeinsColumn.setCellValueFactory(c ->
                 new SimpleStringProperty(String.valueOf(c.getValue().getNumberOfSkeins())));
@@ -159,7 +167,7 @@ public class YarnOverviewController implements Initializable {
 
         needleColumn.setCellValueFactory(c -> {
             Double needle = c.getValue().getRecommendedNeedleThickness();
-            return new SimpleStringProperty(needle == null ? "–" : String.valueOf(needle));
+            return new SimpleStringProperty(needle == null ? "–" : NumberFormatter.plain(needle));
         });
 
         washingColumn.setCellValueFactory(c -> {
@@ -174,8 +182,8 @@ public class YarnOverviewController implements Initializable {
                 new SimpleStringProperty(orDash(c.getValue().getFiberComposition())));
 
         // Rediger- og slet-knapper på hver række
-        Image editIcon = new Image(Objects.requireNonNull(getClass().getResource("/images/edit.png")).toExternalForm());
-        Image deleteIcon = new Image(Objects.requireNonNull(getClass().getResource("/images/delete.png")).toExternalForm());
+        Image editIcon = new Image(Objects.requireNonNull(getClass().getResource("/icons/edit.png")).toExternalForm());
+        Image deleteIcon = new Image(Objects.requireNonNull(getClass().getResource("/icons/delete.png")).toExternalForm());
 
         actionsColumn.setCellFactory(column -> new TableCell<>() {
             @Override
@@ -261,6 +269,7 @@ public class YarnOverviewController implements Initializable {
             allYarns = dataManager.getAllYarns();
         } catch (DataStorageException e) {
             ViewManager.showStorageError(e);
+            return;
         }
         updateManufacturerOptions();
         updateNeedleOptions();
@@ -269,12 +278,19 @@ public class YarnOverviewController implements Initializable {
 
     // ---------- handlere fra FXML ----------
 
+    /** Åbner en tom formular til registrering af garn. */
     @FXML
     private void onAddYarn() {
-        ViewManager.showView("AddYarn");
+        ViewManager.showYarnForm(null);
+    }
+
+    /** Åbner formularen med det valgte garns oplysninger til redigering. */
+    private void editYarn(Yarn yarn) {
+        ViewManager.showYarnForm(yarn);
     }
 
     /** "Nulstil filtre": rydder de fire filtre, men IKKE søgefeltet. */
+    /** Rydder de fire filtre og opdaterer tabellen uden at ændre søgeteksten. */
     @FXML
     private void onResetFilters() {
         colorFilter.setValue(null);
@@ -285,7 +301,9 @@ public class YarnOverviewController implements Initializable {
         refreshTable();
     }
 
+
     /** Klik på en kolonneoverskrift. Labelens id er navnet på SortOption.SortField (fx "COLOR"). */
+    /** Skifter sorteringsretning ved gentagne klik på samme kolonneoverskrift. */
     @FXML
     private void onSortHeaderClicked(MouseEvent event) {
         String id = ((Node) event.getSource()).getId();
@@ -299,11 +317,8 @@ public class YarnOverviewController implements Initializable {
         refreshTable();
     }
 
-    private void editYarn(Yarn yarn) {
-        ViewManager.showView("EditYarn", yarn);
-    }
-
     /** Åbner bekræftelsesdialogen. Ved bekræftelse: dataManager.deleteYarn(yarn) */
+    /** Åbner bekræftelsesdialogen og sletter først garnet, når sletningen bekræftes. */
     private void deleteYarn(Yarn yarn) {
         ViewManager.showConfirmDelete(yarn, () -> {
             try {
@@ -311,6 +326,13 @@ public class YarnOverviewController implements Initializable {
                 refresh();
             } catch (DataStorageException e) {
                 ViewManager.showStorageError(e);
+            } catch (NoSuchElementException e) {
+                ViewManager.showError(
+                    "Garnet blev ikke fundet",
+                    "Garnet kunne ikke slettes.",
+                    List.of(e.getMessage()),
+                    "OK"
+                );
             }
         });
     }
@@ -348,7 +370,7 @@ public class YarnOverviewController implements Initializable {
             totalWeight += yarn.getWeight();
             totalSkeins += yarn.getNumberOfSkeins();
         }
-        weightSummaryLabel.setText("Samlet vægt: " + NumberText.grouped(totalWeight) + " g");
+        weightSummaryLabel.setText("Samlet vægt: " + NumberFormatter.grouped(totalWeight) + " g");
         skeinsSummaryLabel.setText("Antal nøgler: " + totalSkeins);
 
         if (filter.isNarrowing()) {
@@ -358,6 +380,7 @@ public class YarnOverviewController implements Initializable {
         }
     }
 
+    /** Viser eller skjuler en node både visuelt og i layoutberegningen. */
     private void show(Node node, boolean visible) {
         node.setVisible(visible);
         node.setManaged(visible);

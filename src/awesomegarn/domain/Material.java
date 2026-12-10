@@ -1,6 +1,9 @@
 package awesomegarn.domain;
 
-/** Primært materiale (FK-03). chartColor bruges til statistik-diagrammet. */
+/**
+ * Mulige primære materialer for garn. Hvert materiale har en dansk betegnelse og en farve,
+ * som bruges i statistikdiagrammer.
+ */
 public enum Material {
     WOOL("Uld", "#57ADD5"),
     POLYESTER("Polyester", "#8FA179"),
@@ -18,6 +21,7 @@ public enum Material {
     public String getLabel() { return label; }
     public String getChartColor() { return chartColor; }
 
+    /** @return materialets danske betegnelse */
     @Override
     public String toString() { return label; }
 }

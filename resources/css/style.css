@@ -11,16 +11,23 @@
 }
 .label { -fx-text-fill: #0C2631; }
 .app-root { -fx-background-color: #FCEBE5; }
-.header { -fx-padding: 6 0 6 0; }
 
 /* navigation */
-.nav-bar { -fx-background-color: #D7DDCF; -fx-padding: 8 24 8 24; -fx-alignment: center-left; }
-.nav-button, .nav-button-active {
-    -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 6 22 6 22; -fx-cursor: hand;
+.tab-pane .tab-header-background {-fx-background-color: #D7DDCF;}
+.tab-pane .tab-header-area {-fx-padding: 8 24 8 24;}
+.tab-pane .tab {
+    -fx-background-color: #B0BEA2;
+    -fx-background-radius: 8;
+    -fx-padding: 6 22 6 22;
+    -fx-cursor: hand;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 3, 0, 0, 1);
 }
-.nav-button { -fx-background-color: #B0BEA2; }
-.nav-button-active { -fx-background-color: #8BCFF7; }
+.tab-pane .tab:selected {-fx-background-color: #8BCFF7;}
+.tab-pane .tab-label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #0C2631;
+}
+
 
 /* knapper */
 .primary-button, .secondary-button, .danger-button {
@@ -102,8 +109,7 @@
 }
 .spinner .text-field { -fx-border-color: transparent; -fx-background-color: transparent; }
 .form-field .list-cell { -fx-background-color: transparent; -fx-text-fill: #0C2631; }
-.field-error { -fx-border-color: #D10302; -fx-border-width: 1.5; }
-.field-error-text { -fx-text-fill: #D10302; -fx-font-size: 12px; }
+.invalid-field { -fx-border-color: #D10302; -fx-border-width: 1.5; }
 .note-box { -fx-background-color: #FDF2ED; -fx-border-color: #B0BEA2; -fx-border-radius: 8; -fx-background-radius: 8;
     -fx-padding: 9 12 9 12; }
 
@@ -129,3 +135,8 @@
 .fiber-head { -fx-background-color: #D7DDCF; -fx-font-weight: bold; -fx-padding: 8 10 8 10; }
 .fiber-table { -fx-background-color: transparent; }
 .chart-pie-label { -fx-text-fill: #0C2631; -fx-font-weight: bold; }
+
+
+.tab-pane .focus-indicator {
+    -fx-border-color: transparent;
+}

@@ -1,8 +1,10 @@
-package awesomegarn.presentation.core;
+package awesomegarn.presentation.yarnmanagement;
 
 import awesomegarn.domain.Material;
 import awesomegarn.domain.Yarn;
 import awesomegarn.domain.YarnColor;
+import awesomegarn.presentation.core.NumberFormatter;
+
 import java.util.Locale;
 
 /**
@@ -69,13 +71,13 @@ public class YarnFilter {
         String[] searchable = {
             yarn.getColor() == null ? null : yarn.getColor().getLabel(),
             yarn.getMaterial() == null ? null : yarn.getMaterial().getLabel(),
-            NumberText.plain(yarn.getWeight()),
+            NumberFormatter.plain(yarn.getWeight()),
             String.valueOf(yarn.getNumberOfSkeins()),
             yarn.getFiberComposition(),
             yarn.getManufacturer(),
             yarn.getDyeLotNumber(),
             yarn.getRecommendedNeedleThickness() == null
-                ? null : NumberText.plain(yarn.getRecommendedNeedleThickness()),
+                ? null : NumberFormatter.plain(yarn.getRecommendedNeedleThickness()),
             yarn.getWashingInstruction() == null ? null : yarn.getWashingInstruction().getLabel()
         };
 

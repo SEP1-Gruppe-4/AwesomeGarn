@@ -1,4 +1,4 @@
-package awesomegarn.presentation.controllers;
+package awesomegarn.presentation.dialogs;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -28,6 +28,7 @@ public class ErrorDialogController {
         messagesBox.getChildren().clear();
         for (String message : messages) {
             Label label = new Label(message);
+            label.setWrapText(true);
             label.getStyleClass().add("error-text");
             messagesBox.getChildren().add(label);
         }
@@ -37,6 +38,7 @@ public class ErrorDialogController {
         messagesBox.setManaged(hasMessages);
     }
 
+    /** Lukker fejldialogen ved at afvikle den handling, som blev givet til {@link #setup}. */
     @FXML
     private void onClose() {
         onClose.run();
