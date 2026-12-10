@@ -47,10 +47,9 @@ public class DataContainer implements Serializable {
     }
 
     /**
-     * Erstatter garnet med samme id. Farve og materiale må ikke ændres.
+     * Erstatter garnet med samme id.
      *
      * @param yarn garnet med de opdaterede oplysninger
-     * @throws IllegalArgumentException hvis farve eller materiale er ændret
      * @throws NoSuchElementException hvis garnet ikke findes
      */
     public void updateYarn(Yarn yarn)
@@ -61,14 +60,6 @@ public class DataContainer implements Serializable {
 
             if (existing.getId() == yarn.getId())
             {
-                if (existing.getColor() != yarn.getColor()
-                    || existing.getMaterial() != yarn.getMaterial())
-                {
-                    throw new IllegalArgumentException(
-                        "Farve og materiale kan ikke ændres."
-                    );
-                }
-
                 yarns.set(i, yarn);
                 return;
             }
