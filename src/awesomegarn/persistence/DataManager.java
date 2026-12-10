@@ -26,7 +26,6 @@ public interface DataManager {
      * @param yarn garnet med de opdaterede oplysninger
      * @throws DataStorageException hvis beholdningen ikke kan indlæses eller gemmes
      * @throws java.util.NoSuchElementException hvis garnet ikke findes
-     * @throws IllegalArgumentException hvis garnets farve eller materiale forsøges ændret
      */
     void updateYarn(Yarn yarn);
 

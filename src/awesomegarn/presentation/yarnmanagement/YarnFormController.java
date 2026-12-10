@@ -81,9 +81,6 @@ public abstract class YarnFormController implements Initializable {
     noteLabel.setText(note);
 
     if (initial != null) fill(initial);
-
-    colorBox.setDisable(initial != null);
-    materialBox.setDisable(initial != null);
   }
 
   /** Lukker formularoverlayet uden at gemme. */
