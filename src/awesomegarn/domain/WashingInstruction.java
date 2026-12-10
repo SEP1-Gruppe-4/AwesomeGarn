@@ -11,7 +11,7 @@ public enum WashingInstruction {
     WASH_90("90 °C", "wash_90");
 
     private final String label;
-    private final String iconName;   // filnavn i resources/images (uden .png)
+    private final String iconName;   // filnavn i resources/icons (uden .png)
 
     WashingInstruction(String label, String iconName) {
         this.label = label;

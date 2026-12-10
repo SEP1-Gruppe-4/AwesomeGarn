@@ -2,13 +2,15 @@ package awesomegarn.presentation.core;
 
 import awesomegarn.domain.Yarn;
 import awesomegarn.persistence.DataStorageException;
-import awesomegarn.presentation.controllers.ConfirmDeleteDialogController;
-import awesomegarn.presentation.controllers.ErrorDialogController;
-import awesomegarn.presentation.controllers.MainController;
+import awesomegarn.presentation.dialogs.ConfirmDeleteDialogController;
+import awesomegarn.presentation.dialogs.ErrorDialogController;
+import awesomegarn.presentation.shell.MainViewController;
+import awesomegarn.presentation.statistics.StatisticsController;
+import awesomegarn.presentation.yarnmanagement.AddYarnController;
+import awesomegarn.presentation.yarnmanagement.EditYarnController;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
@@ -16,8 +18,8 @@ import java.io.IOException;
 import java.util.List;
 
 public class ViewManager {
-    private static StackPane contentHolder;
-    private static MainController mainController;
+    private static MainViewController mainViewController;
+    private static StatisticsController statisticsController;
     private final static String fxmlDirectoryPath = "/fxml/";
 
     public static void init(Stage primaryStage, String initialView) throws IOException {
@@ -26,8 +28,9 @@ public class ViewManager {
         );
         StackPane root = loader.load();
 
-        contentHolder = (StackPane) loader.getNamespace().get("contentHolder");
-        mainController = loader.getController();
+        mainViewController = loader.getController();
+        showView("Statistics");
+        showView("YarnOverview");
 
         Scene scene = new Scene(root, 1100, 720);
         primaryStage.setScene(scene);
@@ -38,32 +41,68 @@ public class ViewManager {
     }
 
     public static void showView(String viewName) {
-        showView(viewName, null);
-    }
-
-    public static void showView(String viewName, Object argument) {
         FXMLLoader loader = new FXMLLoader();
         loader.setLocation(ViewManager.class.getResource(fxmlDirectoryPath + viewName + ".fxml"));
-        try {
+        try
+        {
             loader.setControllerFactory(new ControllerFactory());
             Parent root = loader.load();
-            Object controller = loader.getController();
-            if (controller instanceof AcceptsObjectArgument) {
-                ((AcceptsObjectArgument) controller).setArgument(argument);
+            if (loader.getController() instanceof StatisticsController controller)
+            {
+                statisticsController = controller;
             }
-            MainController.Tab activeTab = MainController.Tab.NONE;
-            if ("YarnOverview".equals(viewName)) {
-                activeTab = MainController.Tab.OVERVIEW;
-            }
-            else if ("Statistics".equals(viewName)) {
-                activeTab = MainController.Tab.STATISTICS;
-            }
-            mainController.setContent(root, activeTab);
+            mainViewController.setContent(root, viewName);
         }
         catch (Exception e) {
             e.printStackTrace();
-            Alert error = new Alert(Alert.AlertType.ERROR, "Cannot find view: " + viewName);
-            error.show();
+            showError(
+                "Fejl",
+                "Fanen kunne ikke åbnes.",
+                List.of(),
+                "OK"
+            );
+        }
+    }
+
+    public static void refreshStatistics()
+    {
+        if (statisticsController != null)
+        {
+            statisticsController.refresh();
+        }
+    }
+
+    public static void showYarnForm(Yarn yarn) {
+        FXMLLoader loader = new FXMLLoader();
+        loader.setLocation(ViewManager.class.getResource(fxmlDirectoryPath + "YarnForm.fxml"));
+        try
+        {
+            ControllerFactory factory = new ControllerFactory();
+            Class<?> controllerType = yarn == null
+                ? AddYarnController.class
+                : EditYarnController.class;
+            loader.setController(factory.call(controllerType));
+
+            Parent root = loader.load();
+            Object controller = loader.getController();
+            if (controller instanceof AcceptsObjectArgument) {
+                ((AcceptsObjectArgument) controller).setArgument(yarn);
+            }
+
+            mainViewController.showOverlay(root);
+        }
+        catch (DataStorageException e)
+        {
+            showStorageError(e);
+        }
+        catch (Exception e) {
+            e.printStackTrace();
+            showError(
+                "Fejl",
+                "Formularen kunne ikke åbnes.",
+                List.of(),
+                "OK"
+            );
         }
     }
 
@@ -76,12 +115,12 @@ public class ViewManager {
             ConfirmDeleteDialogController controller = loader.getController();
             controller.setup(yarn,
                     () -> {
-                        mainController.closeOverlay();
+                        mainViewController.closeOverlay();
                         onConfirm.run();
                     },
-                    () -> mainController.closeOverlay());
+                    () -> mainViewController.closeOverlay());
 
-            mainController.showOverlay(dialog);
+            mainViewController.showOverlay(dialog);
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -94,9 +133,9 @@ public class ViewManager {
             Parent dialog = loader.load();
 
             ErrorDialogController controller = loader.getController();
-            controller.setup(title, intro, messages, buttonText, () -> mainController.closeOverlay());
+            controller.setup(title, intro, messages, buttonText, () -> mainViewController.closeOverlay());
 
-            mainController.showOverlay(dialog);
+            mainViewController.showOverlay(dialog);
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -104,5 +143,10 @@ public class ViewManager {
 
     public static void showStorageError(DataStorageException e) {
         showError("Fejl ved lagring", "Der opstod en fejl med datafilen.", List.of(e.getMessage()), "OK");
+    }
+
+    public static void closeOverlay()
+    {
+        mainViewController.closeOverlay();
     }
 }

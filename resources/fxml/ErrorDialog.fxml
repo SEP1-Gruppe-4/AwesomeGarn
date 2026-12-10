@@ -13,11 +13,11 @@
      Teksterne sættes af controlleren. messagesBox fyldes med én Label pr. fejlbesked (style: error-text). -->
 <VBox maxHeight="-Infinity" maxWidth="-Infinity" prefWidth="480" styleClass="dialog"
       xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="awesomegarn.presentation.controllers.ErrorDialogController">
+      fx:controller="awesomegarn.presentation.dialogs.ErrorDialogController">
     <HBox alignment="CENTER_LEFT" spacing="10" styleClass="dialog-header">
         <ImageView fitHeight="26" fitWidth="26" preserveRatio="true" smooth="true">
             <image>
-                <Image url="@../images/warning.png"/>
+                <Image url="@../icons/warning.png"/>
             </image>
         </ImageView>
         <Label fx:id="titleLabel" styleClass="dialog-title" text="Fejl ved registrering"/>

@@ -2,13 +2,12 @@ package awesomegarn.presentation.core;
 
 import awesomegarn.persistence.DataManager;
 import awesomegarn.persistence.FileDataManager;
-import awesomegarn.presentation.controllers.AddYarnController;
-import awesomegarn.presentation.controllers.ConfirmDeleteDialogController;
-import awesomegarn.presentation.controllers.ErrorDialogController;
-import awesomegarn.presentation.controllers.EditYarnController;
-import awesomegarn.presentation.controllers.YarnOverviewController;
-import awesomegarn.presentation.controllers.StatisticsController;
-import awesomegarn.presentation.controllers.YarnFormController;
+import awesomegarn.presentation.yarnmanagement.AddYarnController;
+import awesomegarn.presentation.dialogs.ConfirmDeleteDialogController;
+import awesomegarn.presentation.dialogs.ErrorDialogController;
+import awesomegarn.presentation.yarnmanagement.EditYarnController;
+import awesomegarn.presentation.yarnmanagement.YarnOverviewController;
+import awesomegarn.presentation.statistics.StatisticsController;
 import javafx.util.Callback;
 
 public class ControllerFactory implements Callback<Class<?>, Object> {
@@ -20,7 +19,6 @@ public class ControllerFactory implements Callback<Class<?>, Object> {
         if(controllerType == EditYarnController.class) return new EditYarnController(getDataManager());
         if(controllerType == YarnOverviewController.class) return new YarnOverviewController(getDataManager());
         if(controllerType == StatisticsController.class) return new StatisticsController(getDataManager());
-        if(controllerType == YarnFormController.class) return new YarnFormController(getDataManager());
         if(controllerType == ConfirmDeleteDialogController.class) return new ConfirmDeleteDialogController();
         if(controllerType == ErrorDialogController.class) return new ErrorDialogController();
 

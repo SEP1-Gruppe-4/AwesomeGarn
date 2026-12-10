@@ -5,9 +5,10 @@ import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 
 /** Dansk talformatering (komma som decimaltegn, punktum som tusindtalsseparator). */
-public final class NumberText {
+public final class NumberFormatter
+{
 
-    private NumberText() { }
+    private NumberFormatter() { }
 
     /** Fx 4,5 eller 100 (højst to decimaler, ingen tusindtalsseparator). Bruges i formularer og søgning. */
     public static String plain(double value) {

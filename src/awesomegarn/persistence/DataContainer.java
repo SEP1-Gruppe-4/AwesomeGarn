@@ -13,7 +13,7 @@ import java.util.NoSuchElementException;
  */
 public class DataContainer implements Serializable {
     private static final long serialVersionUID = 1L;
-    private List<Yarn> yarns;
+    private final List<Yarn> yarns;
     private int nextId = 1;
 
     public DataContainer()
@@ -45,7 +45,7 @@ public class DataContainer implements Serializable {
                     || existing.getMaterial() != yarn.getMaterial())
                 {
                     throw new IllegalArgumentException(
-                        "Color and material cannot be changed"
+                        "Farve og materiale kan ikke ændres."
                     );
                 }
 
@@ -54,14 +54,14 @@ public class DataContainer implements Serializable {
             }
         }
 
-        throw new NoSuchElementException("Yarn not found");
+        throw new NoSuchElementException("Garnet blev ikke fundet.");
     }
 
     public void deleteYarn(int id)
     {
         if (!yarns.removeIf(y -> y.getId() == id))
         {
-            throw new NoSuchElementException("Yarn not found");
+            throw new NoSuchElementException("Garnet blev ikke fundet.");
         }
     }
 
@@ -75,6 +75,6 @@ public class DataContainer implements Serializable {
             }
         }
 
-        throw new NoSuchElementException("Yarn not found");
+        throw new NoSuchElementException("Garnet blev ikke fundet.");
     }
 }

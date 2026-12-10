@@ -23,7 +23,7 @@ public class FileDataManager implements DataManager {
             outputStream.writeObject(data);
         }
         catch (IOException e) {
-            throw new DataStorageException("Failed to save data: " + e.getMessage(), e);
+            throw new DataStorageException("Kunne ikke indlæse data: " + e.getMessage(), e);
         }
     }
 
@@ -32,8 +32,9 @@ public class FileDataManager implements DataManager {
         {
             return (DataContainer) inputStream.readObject();
         }
-        catch (IOException | ClassNotFoundException e) {
-            throw new DataStorageException("Failed to load data: " + e.getMessage(), e);
+        catch (IOException | ClassNotFoundException | ClassCastException e) {
+            throw new DataStorageException(
+                "Kunne ikke indlæse data: " + e.getMessage(), e);
         }
     }
 

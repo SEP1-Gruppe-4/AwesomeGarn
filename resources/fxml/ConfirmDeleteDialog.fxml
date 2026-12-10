@@ -13,11 +13,11 @@
      og vælger garnikon (yarnIcon) ud fra farven. -->
 <VBox maxHeight="-Infinity" maxWidth="-Infinity" prefWidth="440" styleClass="dialog"
       xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="awesomegarn.presentation.controllers.ConfirmDeleteDialogController">
+      fx:controller="awesomegarn.presentation.dialogs.ConfirmDeleteDialogController">
     <HBox alignment="CENTER_LEFT" spacing="10" styleClass="dialog-header">
         <ImageView fitHeight="26" fitWidth="26" preserveRatio="true" smooth="true">
             <image>
-                <Image url="@../images/warning.png"/>
+                <Image url="@../icons/warning.png"/>
             </image>
         </ImageView>
         <Label styleClass="dialog-title" text="Bekræft sletning"/>
@@ -40,14 +40,14 @@
             </VBox>
         </HBox>
         <HBox alignment="CENTER" spacing="14">
-            <Button fx:id="cancelButton" cancelButton="true" onAction="#onCancel" styleClass="secondary-button"
+            <Button cancelButton="true" onAction="#onCancel" styleClass="secondary-button"
                     text="Annullér"/>
-            <Button fx:id="deleteButton" graphicTextGap="6" onAction="#onConfirm" styleClass="danger-button"
+            <Button graphicTextGap="6" onAction="#onConfirm" styleClass="danger-button"
                     text="Slet garn">
                 <graphic>
                     <ImageView fitHeight="18" fitWidth="18" preserveRatio="true" smooth="true">
                         <image>
-                            <Image url="@../images/delete.png"/>
+                            <Image url="@../icons/delete.png"/>
                         </image>
                     </ImageView>
                 </graphic>
