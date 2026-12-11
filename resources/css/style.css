@@ -123,18 +123,171 @@
     -fx-padding: 12 14 12 14; }
 .error-text { -fx-text-fill: #D10302; -fx-font-weight: bold; }
 
-/* statistik */
-.stat-card { -fx-background-color: #FDF2ED; -fx-background-radius: 12; -fx-border-color: #EBCFC6; -fx-border-radius: 12;
-    -fx-padding: 18 22 18 22; }
-.stat-title { -fx-font-weight: bold; -fx-font-size: 14px; }
-.stat-value { -fx-font-weight: bold; -fx-font-size: 34px; }
-.stat-panel-title { -fx-font-weight: bold; -fx-font-size: 20px; }
-.donut-hole { -fx-fill: #FDF2ED; }
-.donut-number { -fx-font-size: 26px; -fx-font-weight: bold; }
-.fiber-badge { -fx-background-color: #B3D7E9; -fx-background-radius: 14; -fx-padding: 6 16 6 16; -fx-font-weight: bold; -fx-font-size: 15px; }
-.fiber-head { -fx-background-color: #D7DDCF; -fx-font-weight: bold; -fx-padding: 8 10 8 10; }
-.fiber-table { -fx-background-color: transparent; }
-.chart-pie-label { -fx-text-fill: #0C2631; -fx-font-weight: bold; }
+
+/* =========================================
+   STATISTIK - AWESOME GARN
+   ========================================= */
+
+.statistics-root {
+    -fx-background-color: #FCEBE5;
+}
+
+/* Statistikbokse */
+
+.stat-card {
+    -fx-background-color: #FDF2ED;
+    -fx-background-radius: 16;
+    -fx-border-color: #EBCFC6;
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-padding: 22 26 22 26;
+
+    -fx-effect: dropshadow(
+        gaussian,
+        rgba(0,0,0,0.13),
+        7,
+        0,
+        0,
+        3
+    );
+}
+
+/* Neutrale statistikoverskrifter */
+
+.stat-title {
+    -fx-font-weight: bold;
+    -fx-font-size: 19px;
+    -fx-text-fill: #52666C;
+}
+
+/* Neutrale statistiktal */
+
+.stat-value {
+    -fx-font-weight: bold;
+    -fx-font-size: 38px;
+    -fx-text-fill: #0C2631;
+}
+
+/* Paneloverskrift */
+
+.stat-panel-title {
+    -fx-font-weight: bold;
+    -fx-font-size: 25px;
+    -fx-text-fill: #0C2631;
+}
+
+/* Donutdiagram */
+
+.chart {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.chart-content {
+    -fx-padding: 0;
+}
+
+.chart-pie-label {
+    -fx-fill: #0C2631;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.chart-pie-label-line {
+    -fx-stroke: #B0BEA2;
+    -fx-stroke-width: 1;
+}
+
+.chart-pie {
+    -fx-border-color: #FDF2ED;
+    -fx-border-width: 2;
+}
+
+/* Hul i donutdiagram */
+
+.donut-hole {
+    -fx-fill: #FDF2ED;
+}
+
+.donut-number {
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0C2631;
+}
+
+.donut-caption {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #52666C;
+}
+
+/* Primær fiber */
+
+.fiber-badge {
+    -fx-background-color: #B3D7E9;
+    -fx-background-radius: 18;
+    -fx-padding: 10 18 10 18;
+    -fx-font-weight: bold;
+    -fx-font-size: 18px;
+    -fx-text-fill: #0C2631;
+}
+
+/* Fibertabel */
+
+.fiber-table {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-hgap: 12;
+    -fx-vgap: 0;
+}
+
+/* Tabeloverskrifter */
+
+.fiber-head {
+    -fx-background-color: #D9DACC;
+    -fx-background-radius: 7;
+    -fx-padding: 12 14 12 14;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0C2631;
+}
+
+/* Tabelceller */
+
+.fiber-cell {
+    -fx-padding: 13 8 13 8;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0C2631;
+}
+
+/* Centrerede tal */
+
+.fiber-cell-center {
+    -fx-alignment: center;
+    -fx-text-alignment: center;
+}
+
+/* Farvemarkeringer */
+
+.fiber-color-marker {
+    -fx-background-radius: 6;
+}
+
+/* Tom-tilstand */
+
+.empty-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0C2631;
+}
+
+.empty-subtitle {
+    -fx-font-size: 14px;
+    -fx-text-fill: #52666C;
+    -fx-text-alignment: center;
+}
+
 
 
 .tab-pane .focus-indicator {
