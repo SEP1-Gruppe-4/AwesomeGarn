@@ -10,6 +10,8 @@ import awesomegarn.presentation.core.ViewManager;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
+import javafx.scene.image.ImageView;
+import javafx.scene.effect.ColorAdjust;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -55,6 +57,8 @@ public class YarnOverviewController implements Initializable {
     @FXML private VBox noMatchState;
     @FXML private Label weightSummaryLabel;
     @FXML private Label skeinsSummaryLabel;
+    @FXML private ImageView weightSummaryIcon;
+    @FXML private ImageView skeinsSummaryIcon;
     @FXML private Label shownCountLabel;
 
     private final DataManager dataManager;
@@ -106,6 +110,15 @@ public class YarnOverviewController implements Initializable {
             filter.setSearchText(newValue);
             refreshTable();
         });
+
+        // Gør bundlinjens ikoner sorte
+        ColorAdjust blackEffect = new ColorAdjust();
+        blackEffect.setHue(0);
+        blackEffect.setSaturation(0);
+        blackEffect.setBrightness(-1);
+
+        weightSummaryIcon.setEffect(blackEffect);
+        skeinsSummaryIcon.setEffect(blackEffect);
 
         refresh();
     }

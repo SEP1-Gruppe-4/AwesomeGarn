@@ -1,85 +1,97 @@
-# Awesome Garn – skelet
+# AwesomeGarn
 
-Skelet til gruppeprojektet (JavaFX + FXML, ingen Maven/Gradle, ingen `module-info.java`).
-Alle klasser, interfaces og exceptions er oprettet, men **metoderne er ikke implementeret**: de er tomme med
-`// TODO`, eller kaster `UnsupportedOperationException("TODO")`, hvis de skal returnere noget.
-Alt i `resources` (FXML, CSS, billeder) er færdigt.
+EN JavaFX-desktop applikation til at holde styr på sin personlige garnbeholdning.
+Projektet er udviklet som 1. semesters gruppeprojekt på VIA University College (Softwareteknologi).
 
-## Opsætning i IntelliJ
-1. Åbn mappen som projekt (JDK 17 eller nyere. `YarnData` er et `record`, så JDK 16+ kræves).
-2. Højreklik `src` → *Mark Directory as* → **Sources Root**. Højreklik `resources` → **Resources Root**.
-3. Tilføj JavaFX SDK som bibliotek (*Project Structure → Libraries*).
-4. Run configuration for `awesomegarn.Main`, VM options (ret stien):
-   `--module-path /sti/til/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml`
-5. Arbejdsmappen skal være projektmappen, så `data/yarn.bin` oprettes dér.
+Programmet er til én bruger og gemmer alt lokalt, så der er ingen server eller internetforbindelse involveret.
 
-## Mappestruktur
+## Funktioner
+
+- **Overblik over beholdningen:** se alle registrerede garn i en tabel.
+- **Opret, redigér og slet garn:** slet kræver bekræftelse, og fejl vises i en dialog.
+- **Sortering:** klik på en kolonneoverskrift for at sortere (dansk alfabetisk sortering, og tomme værdier havner altid til sidst).
+- **Filtrering og søgning:** filtrér på farve, materiale, producent og pindetykkelse, og kombinér med fri søgetekst.
+- **Statistik:** samlet antal garntyper, nøgler og vægt samt fordeling på materialer i et diagram.
+
+### Hvad et garn indeholder
+
+| Type | Felter |
+|------|--------|
+| Obligatorisk | farve, primært materiale, vægt (gram), antal nøgler |
+| Valgfrit | fibersammensætning, producent, farvepartinummer, anbefalet pindetykkelse, vaskeanvisning |
+
+- **Farver:** rød, gul, grøn, blå, orange, lilla
+- **Materialer:** uld, polyester, akryl, bomuld
+- **Vaskeanvisning:** håndvask, 20, 30, 40, 50, 60 eller 90 °C
+
+## Teknologi
+
+- Java (kræver mindst Java 16, da koden bruger `record` og `switch`-udtryk)
+- JavaFX (`javafx.controls` og `javafx.fxml`)
+- FXML til layout og CSS til styling
+- Lagring via Java-serialisering til filen `data.bin`
+
+## Projektstruktur
+
 ```
-src/awesomegarn/
-├─ Main.java
-├─ domain/                      Rene data: Yarn, YarnColor, Material, WashingInstruction, Statistics
-├─ persistence/                 DataManager (interface, CRUD), FileDataManager (.bin), DataContainer, DataStorageException
-└─ presentation/
-   ├─ core/                     ViewManager, ViewType, ControllerFactory
-   │                            + forretningslogik: YarnData, YarnValidator, ValidationResult,
-   │                              YarnFilter, SortOption, StatisticsCalculator, NumberText
-   ├─ main/                     MainController          (Main.fxml: ramme, faner, overlay-lag)
-   ├─ overview/                 YarnOverviewController  (YarnOverview.fxml)
-   ├─ addyarn/                  AddYarnController       (AddYarn.fxml)
-   ├─ edityarn/                 EditYarnController      (EditYarn.fxml)
-   ├─ yarnform/                 YarnFormController      (YarnForm.fxml: fælles formular, inkluderet i Add og Edit)
-   ├─ statistics/               StatisticsController    (Statistics.fxml)
-   └─ dialog/                   ErrorDialogController, ConfirmDeleteDialogController
-resources/
-├─ fxml/                        Main, YarnOverview, AddYarn, EditYarn, YarnForm, Statistics, ErrorDialog, ConfirmDeleteDialog
-├─ css/style.css                Farverne fra mockup-PDF'en
-└─ images/                      Logo og ikoner fra mockup-PDF'en
+.
+├── src/awesomegarn/
+│   ├── RunApplication.java        # Startpunkt (JavaFX Application)
+│   ├── domain/                    # Forretningslogik og modeller
+│   │   ├── Yarn.java              # Garnpost med validering (uforanderlig)
+│   │   ├── Material.java, YarnColor.java, WashingInstruction.java
+│   │   ├── YarnValidationException.java
+│   │   └── statistics/            # InventoryStatistics, PerMaterialStatistics
+│   ├── persistence/               # Datalag
+│   │   ├── DataManager.java       # Interface (eneste indgang til data)
+│   │   ├── FileDataManager.java   # Implementering der gemmer i data.bin
+│   │   ├── DataContainer.java
+│   │   └── DataStorageException.java
+│   └── presentation/              # JavaFX-controllere
+│       ├── core/                  # ViewManager, ControllerFactory m.m.
+│       ├── shell/                 # MainViewController
+│       ├── yarnmanagement/        # Oversigt, tilføj/redigér, sortering og filtre
+│       ├── statistics/            # StatisticsController
+│       └── dialogs/               # Bekræft-slet og fejldialog
+└── resources/
+    ├── fxml/                      # Visninger (MainView, YarnOverview, YarnForm, Statistics, dialoger)
+    ├── css/style.css
+    └── icons/                     # Ikoner til garnfarver, vaskeanvisninger m.m.
 ```
-Lag: `presentation → domain` og `presentation → persistence`, og `persistence → domain`. `domain` kender hverken JavaFX eller persistence.
-Forretningslogikken ligger i presentation-laget (som i kurset): controllerne og hjælpeklasserne i `core`.
 
-## Sådan hænger det sammen
-- Ét `Stage` og én `Scene`. `Main.fxml` er den faste ramme. `ViewManager` skifter indholdet i `contentHolder`
-  (oversigt, tilføj, rediger, statistik). Dialoger vises som overlay i `overlayLayer`.
-- FXML-filerne ligger i `resources/fxml`, og stierne står i `ViewType`. Indlæs med `getClass().getResource(viewType.getFxmlPath())`.
-- **ControllerFactory (som i kurset):** `ViewManager` sætter `loader.setControllerFactory(controllerFactory)`. Factory'en
-  (`Callback<Class<?>, Object>`, en kæde af if-sætninger) opretter controllerne og giver dem afhængighederne som
-  konstruktørparametre. Der er ingen `init(...)`-metode. Kommer der en ny controller til, skal der tilføjes en if-sætning.
-  Factory'en får `ViewManager` og `DataManager` udefra og giver de samme objekter videre, så alle deler én beholdning.
+Arkitekturen er lagdelt i **presentation → domain → persistence**.
+Controllerne kender kun `DataManager`-interfacet og ikke den konkrete filimplementering.
 
-  | Controller | Konstruktørparametre |
-  |---|---|
-  | `MainController` | `ViewManager` |
-  | `YarnOverviewController` | `ViewManager`, `DataManager` |
-  | `AddYarnController`, `EditYarnController`, `StatisticsController` | `DataManager` |
-  | `YarnFormController` | `ViewManager` |
-  | `ErrorDialogController`, `ConfirmDeleteDialogController` | ingen (får data via `setup(...)`) |
+## Kom i gang
 
-  `fx:include` bruger samme factory, så `YarnFormController` oprettes også dér. Engangsopsætning, der kræver `@FXML`-felter,
-  ligger i `initialize(URL, ResourceBundle)`. Data, der først kendes ved visning (fx garnet i `EditYarnController.setYarn(...)`),
-  gives via metoder efter indlæsning.
-- Hver FXML-controller har `@FXML`-felter med samme navn som `fx:id` i FXML, og handlere som `onSubmit` svarer til `onAction="#onSubmit"`.
-  Ændrer I et navn det ene sted, skal det ændres det andet sted (ellers får I en `LoadException` eller et `null`-felt).
-- `AddYarn.fxml` og `EditYarn.fxml` inkluderer `YarnForm.fxml` med `fx:id="form"`. Derfor har deres controllere feltet `formController`.
-- Tabellens kolonneoverskrifter er `Label`s, hvor `id` er navnet på `SortOption.SortField`.
-  Cell factories (farveikon, vaskeikon, rediger/slet-knapper) laves i `YarnOverviewController.setupColumns()`.
-- `Spinner`ens værdiområde (1–9999) sættes i `YarnFormController.setup(...)`.
+### Forudsætninger
 
-## Beslutninger, som skelettet bygger på
-- "Vægt" er **samlet vægt** for posten (ikke pr. nøgle). "Længde" og "Antal nøgler brugt" er udeladt.
-- Al adgang til data går gennem `DataManager` (create/read/update/delete). `FileDataManager` gemmer i en .bin-fil med
-  Java-serialisering (`DataContainer` og `Yarn` er `Serializable`) og gemmer straks efter hver ændring.
-- Fejl ved læsning/skrivning kastes som `DataStorageException` (unchecked). Controllerne fanger den og viser den via `ViewManager.showStorageError(...)`.
-- Rediger er en side i samme vindue. Der er ingen bekræftelsesdialog ved gem (mockuppen har ingen).
-- Kun filtrene Farve, Materiale, Producent og Pind (mm). "Nulstil filtre" rydder ikke søgefeltet.
-- Søgning er ikke case-sensitiv, delstreng i alle felter. Filtre og søgning kombineres med AND.
-- Tabellen har kolonnerne Nøgler og Fiber (i stedet for Længde). Lot og Farvekode er samlet til "Indfarvning".
-- Tomme valgfrie felter gemmes som `null` og vises som "–". Enums (`YarnColor`, `Material`, `WashingInstruction`) er færdige.
+- JDK 16 eller nyere
+- [JavaFX SDK](https://gluonhq.com/products/javafx/) (samme hovedversion som dit JDK)
 
-## Forslag til rækkefølge
-1. `domain` + `DataManager`/`FileDataManager`/`DataContainer` (ingen JavaFX).
-2. `YarnValidator`, `YarnFilter`, `SortOption`, `StatisticsCalculator`, `NumberText` (rene klasser, nemme at teste).
-3. `ViewManager`, `MainController`, `Main` + oversigt med tom-tilstand.
-4. Tilføj → Rediger → Slet.
-5. Filter, søgning, sortering og SUM.
-6. Statistik.
+### Kør i en IDE (fx IntelliJ IDEA)
+
+1. Åbn projektmappen, og markér `src` som *Sources Root* og `resources` som *Resources Root*.
+2. Tilføj JavaFX SDK'ets `lib`-mappe som bibliotek.
+3. Tilføj VM-optionerne:
+   ```
+   --module-path /sti/til/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml
+   ```
+4. Kør hovedklassen `awesomegarn.RunApplication`.
+
+
+## Data
+
+Beholdningen gemmes i `data.bin` i den mappe, programmet køres fra.
+Filen oprettes automatisk ved første start, og hver ændring gemmes med det samme.
+Filen er binær (serialiseret), så den kan ikke redigeres i hånden.
+Der medføler et testdatasæt `testdata.bin` som er lokaliseret i samme mappe. 
+Ændre filnavnet i `FileDataManager.java` for at benytte dette. 
+
+## Gruppe 4
+Ida Dixen Skaarup Wölm <br>
+Kristian Damgaard Laugesen <br>
+Elias Povlsen <br>
+Victor Augusto Yangali Quintanilla <br>
+Sofie Vejvad Lorenzen
+

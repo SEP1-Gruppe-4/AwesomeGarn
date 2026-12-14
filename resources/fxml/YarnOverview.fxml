@@ -143,24 +143,43 @@
     </StackPane>
 
     <!-- Bundlinje: samlet vægt og antal nøgler for de viste garn (FK-11) -->
+    <!-- Bundlinje: samlet vægt og antal nøgler for de viste garn (FK-11) -->
     <HBox alignment="CENTER_LEFT" spacing="28" styleClass="summary-bar">
+
         <HBox alignment="CENTER_LEFT" spacing="8">
-            <ImageView fitHeight="20" fitWidth="20" preserveRatio="true" smooth="true">
+            <ImageView fx:id="weightSummaryIcon"
+                       fitHeight="20"
+                       fitWidth="20"
+                       preserveRatio="true"
+                       smooth="true">
                 <image>
                     <Image url="@../icons/icon_weight_total.png"/>
                 </image>
             </ImageView>
-            <Label fx:id="weightSummaryLabel" text="Samlet vægt: 0 g"/>
+
+            <Label fx:id="weightSummaryLabel"
+                   text="Samlet vægt: 0 g"/>
         </HBox>
+
         <HBox alignment="CENTER_LEFT" spacing="8">
-            <ImageView fitHeight="20" fitWidth="20" preserveRatio="true" smooth="true">
+            <ImageView fx:id="skeinsSummaryIcon"
+                       fitHeight="20"
+                       fitWidth="20"
+                       preserveRatio="true"
+                       smooth="true">
                 <image>
                     <Image url="@../icons/icon_skeins_total.png"/>
                 </image>
             </ImageView>
-            <Label fx:id="skeinsSummaryLabel" text="Antal nøgler: 0"/>
+
+            <Label fx:id="skeinsSummaryLabel"
+                   text="Antal nøgler: 0"/>
         </HBox>
+
         <Region HBox.hgrow="ALWAYS"/>
-        <Label fx:id="shownCountLabel" styleClass="muted"/>
+
+        <Label fx:id="shownCountLabel"
+               styleClass="muted"/>
+
     </HBox>
 </VBox>
