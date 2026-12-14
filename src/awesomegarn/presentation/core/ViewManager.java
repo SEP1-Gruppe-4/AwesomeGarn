@@ -11,6 +11,7 @@ import awesomegarn.presentation.yarnmanagement.EditYarnController;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
@@ -39,6 +40,8 @@ public class ViewManager {
         primaryStage.setMinWidth(1100);
         primaryStage.setMinHeight(720);
         primaryStage.setTitle("Awesome-Garn - Garn beholdningssystem");
+        var applicationIcon = ViewManager.class.getResource("/icons/logo.png");
+        primaryStage.getIcons().add(new Image(applicationIcon.toExternalForm()));
         primaryStage.show();
     }
 
