@@ -124,9 +124,7 @@
 .error-text { -fx-text-fill: #D10302; -fx-font-weight: bold; }
 
 
-/* =========================================
-   STATISTIK - AWESOME GARN
-   ========================================= */
+/* Statistik */
 
 .statistics-root {
     -fx-background-color: #FCEBE5;
