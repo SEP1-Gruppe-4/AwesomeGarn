@@ -12,7 +12,7 @@ import java.util.List;
  * Hver ændring indlæser den aktuelle beholdning og gemmer den igen.
  */
 public class FileDataManager implements DataManager {
-    private final String filePath = "data.bin"; // TODO? - update file location (fx "data/yarn.bin")
+    private final String filePath = "data.bin";
 
     /**
      * Opretter datafilen med en tom beholdning, hvis filen ikke allerede findes.
